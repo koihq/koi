@@ -43,6 +43,7 @@ import {
 import { useCollection, useRefreshAfterCollection } from "@/hooks/use-collection";
 import { useFlip } from "@/hooks/use-flip";
 import { usePromptMutations } from "@/hooks/use-prompt-mutations";
+import { useRivalPage } from "@/hooks/use-rival-page";
 import { isCollecting } from "@/lib/answer-state";
 import { brandGlow, brandRowTint } from "@/lib/brand-tint";
 import { formatDateTime, formatDay, formatDayRange, formatPoints, formatRate } from "@/lib/format";
@@ -69,6 +70,9 @@ const detailSearchParams = {
     "google_ai_overviews",
   ] as const).withDefault("chatgpt"),
 };
+
+// Four two-line rows and the page arrows fit beside the chart without stretching its panel.
+const RIVAL_PAGE_SIZE = 4;
 
 export const Route = createFileRoute("/_authenticated/_app/prompts/$promptId")({
   validateSearch: createStandardSchemaV1(detailSearchParams, { partialOutput: true }),
@@ -137,8 +141,15 @@ function PromptDetail() {
       rate: competitor.metric.rate,
     }))
     .sort((left, right) => (right.rate ?? -1) - (left.rate ?? -1));
+
+  const rivalPage = useRivalPage(rivals, {
+    pageSize: RIVAL_PAGE_SIZE,
+    selectedId: search.compareId,
+    scope: `${promptId}:${search.days}`,
+  });
+
   const rivalList = useRef<HTMLDivElement>(null);
-  useFlip(rivalList, rivals.map(({ competitor }) => competitor.id).join(","));
+  useFlip(rivalList, rivalPage.items.map(({ competitor }) => competitor.id).join(","));
   const inspectedDate = inspected === null ? undefined : series[inspected]?.date;
   const metricRate = inspected === null ? rate : (series[inspected]?.rate ?? null);
   const metricComparisonRate =
@@ -332,7 +343,7 @@ function PromptDetail() {
           )}
         </section>
         <aside
-          className="group/refresh min-w-0 rounded-panel bg-surface p-4 sm:px-11 sm:py-9 xl:px-5"
+          className="group/refresh flex min-w-0 flex-col rounded-panel bg-surface p-4 sm:px-11 sm:py-9 xl:px-5"
           aria-labelledby="detail-compare-heading"
           aria-busy={visibility.isFetching}
           data-refreshing={visibility.isFetching && Boolean(visibility.data)}
@@ -346,41 +357,60 @@ function PromptDetail() {
             </span>
           </div>
           {rivals.length ? (
-            <div ref={rivalList} className="list-rows -mx-2 grid gap-0.5">
-              {rivals.map(({ competitor, rate: rivalRate }) => (
-                <button
-                  key={competitor.id}
-                  data-flip-key={competitor.id}
-                  type="button"
-                  aria-pressed={comparison?.id === competitor.id}
-                  style={comparison?.id === competitor.id ? brandRowTint(compareColor) : undefined}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-control p-2 text-start hover:bg-signal-pill aria-pressed:bg-signal-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  onClick={() => {
-                    void setSearch(
-                      { compareId: comparison?.id === competitor.id ? "" : competitor.id },
-                      { history: "push" },
-                    );
-                    setInspected(null);
-                  }}
-                >
-                  <span className="flex min-w-0">
-                    <BrandLabel name={competitor.name} domain={competitor.domain} />
-                  </span>
-                  <span className="text-body font-semibold tabular-nums group-data-[refreshing=true]/refresh:opacity-50">
-                    {rivalRate === null ? "—" : formatRate(rivalRate, i18n.language)}
-                  </span>
-                  <small
-                    className={`col-span-full text-xs tabular-nums group-data-[refreshing=true]/refresh:opacity-50 ${rivalRate === null || rate === null ? "text-muted-foreground" : rivalRate > rate ? "text-negative" : "text-positive"}`}
+            <>
+              <div
+                ref={rivalList}
+                className="list-rows -mx-2 grid gap-0.5"
+                // A short last page keeps a full page's height, so the arrows stay put.
+                style={
+                  rivalPage.paged
+                    ? { gridTemplateRows: `repeat(${RIVAL_PAGE_SIZE}, minmax(3.75rem, auto))` }
+                    : undefined
+                }
+              >
+                {rivalPage.items.map(({ competitor, rate: rivalRate }) => (
+                  <button
+                    key={competitor.id}
+                    data-flip-key={competitor.id}
+                    type="button"
+                    aria-pressed={comparison?.id === competitor.id}
+                    style={
+                      comparison?.id === competitor.id ? brandRowTint(compareColor) : undefined
+                    }
+                    className="grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-control p-2 text-start hover:bg-signal-pill aria-pressed:bg-signal-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={() => {
+                      void setSearch(
+                        { compareId: comparison?.id === competitor.id ? "" : competitor.id },
+                        { history: "push" },
+                      );
+                      setInspected(null);
+                    }}
                   >
-                    {rivalRate !== null && rate !== null
-                      ? t("home:detail.comparisonGap", {
-                          points: formatPoints(rivalRate - rate, i18n.language),
-                        })
-                      : t("home:detail.noComparisonData")}
-                  </small>
-                </button>
-              ))}
-            </div>
+                    <span className="flex min-w-0">
+                      <BrandLabel name={competitor.name} domain={competitor.domain} />
+                    </span>
+                    <span className="text-body font-semibold tabular-nums group-data-[refreshing=true]/refresh:opacity-50">
+                      {rivalRate === null ? "—" : formatRate(rivalRate, i18n.language)}
+                    </span>
+                    <small
+                      className={`col-span-full text-xs tabular-nums group-data-[refreshing=true]/refresh:opacity-50 ${rivalRate === null || rate === null ? "text-muted-foreground" : rivalRate > rate ? "text-negative" : "text-positive"}`}
+                    >
+                      {rivalRate !== null && rate !== null
+                        ? t("home:detail.comparisonGap", {
+                            points: formatPoints(rivalRate - rate, i18n.language),
+                          })
+                        : t("home:detail.noComparisonData")}
+                    </small>
+                  </button>
+                ))}
+              </div>
+              {rivalPage.paged && (
+                // Pinned to the panel's bottom edge, level with the chart beside it.
+                <div className="mt-auto">
+                  <PageNav {...rivalPage.nav} label={t("home:dashboard.competitorPages")} />
+                </div>
+              )}
+            </>
           ) : visibility.isSuccess ? (
             <p className="text-xs text-muted-foreground">{t("home:dashboard.noCompetitors")}</p>
           ) : null}

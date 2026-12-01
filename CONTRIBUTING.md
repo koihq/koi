@@ -33,7 +33,7 @@ Other targets:
 make run                 # production-shaped binary with the embedded UI on :8080
 make compose-image       # build the Docker image and run it with PostgreSQL
 make site-dev            # public landing (ui/site) with HMR on :5174
-pnpm --dir ui test:e2e   # Playwright journeys against the real binary on :8090
+make e2e                 # Playwright journeys against the real binary on :8090
 ```
 
 ## Before you open a pull request

@@ -3,7 +3,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
-/** "1–20 of 32" and two arrows. Hidden when the list is empty. */
+/**
+ * "1–20 of 32" and two arrows. Hidden when the list is empty. Pass `label` when another list on
+ * the same page is also paged, so each navigation landmark has its own name.
+ */
 export function PageNav({
   page,
   pageSize,
@@ -11,6 +14,7 @@ export function PageNav({
   hasPrev,
   hasNext,
   onPage,
+  label,
 }: {
   page: number;
   pageSize: number;
@@ -18,6 +22,7 @@ export function PageNav({
   hasPrev: boolean;
   hasNext: boolean;
   onPage: (page: number) => void;
+  label?: string;
 }) {
   const { t } = useTranslation("home");
 
@@ -25,7 +30,7 @@ export function PageNav({
 
   return (
     <nav
-      aria-label={t("dashboard.pagination")}
+      aria-label={label ?? t("dashboard.pagination")}
       className="-me-2 mt-6 flex items-center justify-end gap-3 text-xs text-muted-foreground"
     >
       <span className="tabular-nums">

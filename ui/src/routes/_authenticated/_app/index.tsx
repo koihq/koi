@@ -17,6 +17,7 @@ import type { VisibilityEngine } from "@/api/generated";
 import { useBrandColor } from "@/components/blocks/brand-icon";
 import { BrandLabel } from "@/components/blocks/brand-label";
 import { chartRanges, EngineFilter, RangeControl } from "@/components/blocks/chart-controls";
+import { PageNav } from "@/components/blocks/page-nav";
 import { QueryRefreshIndicator } from "@/components/blocks/query-refresh-indicator";
 import { TrackingSummary } from "@/components/blocks/tracking-summary";
 import { type InspectionInput, VisibilityChart } from "@/components/blocks/visibility-chart";
@@ -26,6 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCollection } from "@/hooks/use-collection";
 import { useFlip } from "@/hooks/use-flip";
+import { useRivalPage } from "@/hooks/use-rival-page";
 import { useTracking } from "@/hooks/use-tracking";
 import { brandGlow, brandRowTint } from "@/lib/brand-tint";
 import { formatDay, formatDayRange, formatPoints, formatRate } from "@/lib/format";
@@ -52,6 +54,9 @@ const graphSearchParams = {
 };
 
 const MemoPromptManager = memo(PromptManager);
+
+// Six rows and the page arrows fit beside the chart without stretching its panel.
+const RIVAL_PAGE_SIZE = 6;
 
 export const Route = createFileRoute("/_authenticated/_app/")({
   validateSearch: createStandardSchemaV1(
@@ -159,8 +164,15 @@ function Dashboard() {
 
     return { series, comparedSeries, rate, change, rivals, comparisonRate };
   }, [summary.data, comparison]);
+
+  const rivalPage = useRivalPage(rivals, {
+    pageSize: RIVAL_PAGE_SIZE,
+    selectedId: graph.compareId,
+    scope: `${brand.id}:${graph.days}:${graph.engines}`,
+  });
+
   const rivalList = useRef<HTMLDivElement>(null);
-  useFlip(rivalList, rivals.map(({ competitor }) => competitor.id).join(","));
+  useFlip(rivalList, rivalPage.items.map(({ competitor }) => competitor.id).join(","));
   const selectedPoint = inspected === null ? undefined : series[inspected];
   const selectedComparisonPoint = inspected === null ? undefined : comparedSeries[inspected];
   const headlineRate = selectedPoint ? selectedPoint.rate : rate;
@@ -413,7 +425,7 @@ function Dashboard() {
         </section>
 
         <aside
-          className="group/refresh min-w-0 rounded-panel bg-surface p-4 sm:px-11 sm:py-9 xl:px-5"
+          className="group/refresh flex min-w-0 flex-col rounded-panel bg-surface p-4 sm:px-11 sm:py-9 xl:px-5"
           aria-labelledby="rivals-heading"
           data-refreshing={summary.isFetching && Boolean(summary.data)}
         >
@@ -434,42 +446,59 @@ function Dashboard() {
             </Button>
           </div>
           {rivals.length ? (
-            <div ref={rivalList} className="list-rows -mx-2 grid gap-0.5">
-              {rivals.map(({ competitor, rate: rivalRate }) => {
-                const gap = rivalRate !== null && rate !== null ? rivalRate - rate : null;
-                return (
-                  <button
-                    key={competitor.id}
-                    data-flip-key={competitor.id}
-                    type="button"
-                    aria-pressed={graph.compareId === competitor.id}
-                    style={
-                      graph.compareId === competitor.id ? brandRowTint(compareColor) : undefined
-                    }
-                    onClick={() => {
-                      void setGraph(
-                        { compareId: graph.compareId === competitor.id ? "" : competitor.id },
-                        { history: "push" },
-                      );
-                      setInspected(null);
-                    }}
-                    className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control px-2 py-2 text-start text-body hover:bg-signal-pill aria-pressed:bg-signal-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="flex min-w-0">
-                      <BrandLabel name={competitor.name} domain={competitor.domain} />
-                    </span>
-                    <span className="text-end font-semibold tabular-nums group-data-[refreshing=true]/refresh:opacity-50">
-                      {rivalRate === null ? "—" : formatRate(rivalRate, i18n.language)}
-                    </span>
-                    <span
-                      className={`w-16 text-end text-xs tabular-nums group-data-[refreshing=true]/refresh:opacity-50 ${gap === null ? "text-muted-foreground" : gap > 0 ? "text-negative" : "text-positive"}`}
+            <>
+              <div
+                ref={rivalList}
+                className="list-rows -mx-2 grid gap-0.5"
+                // A short last page keeps a full page's height, so the arrows stay put.
+                style={
+                  rivalPage.paged
+                    ? { gridTemplateRows: `repeat(${RIVAL_PAGE_SIZE}, minmax(2.75rem, auto))` }
+                    : undefined
+                }
+              >
+                {rivalPage.items.map(({ competitor, rate: rivalRate }) => {
+                  const gap = rivalRate !== null && rate !== null ? rivalRate - rate : null;
+                  return (
+                    <button
+                      key={competitor.id}
+                      data-flip-key={competitor.id}
+                      type="button"
+                      aria-pressed={graph.compareId === competitor.id}
+                      style={
+                        graph.compareId === competitor.id ? brandRowTint(compareColor) : undefined
+                      }
+                      onClick={() => {
+                        void setGraph(
+                          { compareId: graph.compareId === competitor.id ? "" : competitor.id },
+                          { history: "push" },
+                        );
+                        setInspected(null);
+                      }}
+                      className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control px-2 py-2 text-start text-body hover:bg-signal-pill aria-pressed:bg-signal-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {gap === null ? "—" : formatPoints(gap, i18n.language)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span className="flex min-w-0">
+                        <BrandLabel name={competitor.name} domain={competitor.domain} />
+                      </span>
+                      <span className="text-end font-semibold tabular-nums group-data-[refreshing=true]/refresh:opacity-50">
+                        {rivalRate === null ? "—" : formatRate(rivalRate, i18n.language)}
+                      </span>
+                      <span
+                        className={`w-16 text-end text-xs tabular-nums group-data-[refreshing=true]/refresh:opacity-50 ${gap === null ? "text-muted-foreground" : gap > 0 ? "text-negative" : "text-positive"}`}
+                      >
+                        {gap === null ? "—" : formatPoints(gap, i18n.language)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {rivalPage.paged && (
+                // Pinned to the panel's bottom edge, level with the chart beside it.
+                <div className="mt-auto">
+                  <PageNav {...rivalPage.nav} label={t("dashboard.competitorPages")} />
+                </div>
+              )}
+            </>
           ) : summary.isSuccess ? (
             <p className="py-2 text-xs text-muted-foreground">
               {t(
