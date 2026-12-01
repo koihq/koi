@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.5](https://github.com/koihq/koi/compare/v0.3.4...v0.3.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* competitors list not paginated in home page and prompt details ([#91](https://github.com/koihq/koi/issues/91)) ([aa946eb](https://github.com/koihq/koi/commit/aa946eb70382ae8f3c4e8b804e93e60a7c7364b7))
+
 ## [0.3.4](https://github.com/koihq/koi/compare/v0.3.3...v0.3.4) (2026-11-26)
 
 
