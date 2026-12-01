@@ -1,4 +1,4 @@
-.PHONY: compose-up compose-down compose-image ui-build site-dev site-build ensure-ui run test dev seed-demo seed-demo-reset migration mocks openapi format go-format-check plugin-openai
+.PHONY: compose-up compose-down compose-image ui-build site-dev site-build ensure-ui run test e2e dev seed-demo seed-demo-reset migration mocks openapi format go-format-check plugin-openai
 
 OPENAPI_GENERATOR_IMAGE := openapitools/openapi-generator-cli:v7.22.0
 
@@ -28,6 +28,12 @@ run: ensure-ui
 
 test: ensure-ui
 	go test ./...
+
+# Playwright journeys on :8090. Playwright builds the UI and binary itself; this starts PostgreSQL
+# and the browser first. Pass Playwright arguments with args: make e2e args="self-hosted --headed".
+e2e: compose-up
+	pnpm --dir ui exec playwright install chromium
+	pnpm --dir ui test:e2e $(args)
 
 seed-demo: ensure-ui
 	go run ./cmd/koi admin seed-demo

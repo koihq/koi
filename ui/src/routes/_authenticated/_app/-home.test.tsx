@@ -56,6 +56,7 @@ const requestsTo = (state: Workspace, path: string) =>
 
 const signal = () => page.getByRole("region", { name: "AI visibility" });
 const rivals = () => page.getByRole("complementary", { name: "Recommended instead" });
+const rivalPages = () => page.getByRole("navigation", { name: "Competitor pages" });
 const promptLink = () => page.getByRole("link", { name: PROMPT, exact: true });
 
 describe("home", () => {
@@ -66,7 +67,8 @@ describe("home", () => {
 
     await expect.element(page.getByRole("heading", { name: "AI visibility" })).toBeVisible();
     await expect.element(promptLink()).toBeVisible();
-    await expect.element(page.getByText("Rival 120", { exact: true })).toBeVisible();
+    // Every rival in the report is ranked, a page at a time.
+    await expect.element(rivalPages()).toHaveTextContent("1–6 of 121");
     expect(requestsTo(state, "/api/v1/brands")).toHaveLength(0);
     expect(requestsTo(state, "/api/v1/competitors")).toHaveLength(0);
     // One page for the list and one count per status tab, all for the active brand only.
@@ -79,7 +81,7 @@ describe("home", () => {
     await promptLink().click();
 
     await expect.element(page.getByRole("heading", { name: PROMPT })).toBeVisible();
-    await expect.element(page.getByText("Rival 120", { exact: true })).toBeVisible();
+    await expect.element(rivalPages()).toHaveTextContent("1–4 of 121");
     expect(requestsTo(state, "/api/v1/brands")).toHaveLength(0);
     expect(requestsTo(state, "/api/v1/competitors")).toHaveLength(0);
   });
@@ -127,6 +129,47 @@ describe("home", () => {
     expect(router.state.location.hash).toBe("");
   });
 
+  test("rivals page beside the chart and keep the compared rival in view", async () => {
+    // Stacked below the chart, only the reserved page height keeps the arrows in place.
+    await page.viewport(960, 900);
+    analytics();
+
+    await renderRoute("/?compareId=competitor-120");
+
+    const compared = rivals().getByRole("button", { name: /Rival 120/ });
+
+    // A linked comparison opens on its page.
+    await expect.element(rivalPages()).toHaveTextContent("121–121 of 121");
+    await expect.element(compared).toHaveAttribute("aria-pressed", "true");
+    const arrows = () => box(rivalPages()).y - box(rivals()).y;
+    const lastPageArrows = arrows();
+
+    // A short last page keeps a full page's height, so the arrows stay under the pointer.
+    await rivalPages().getByRole("button", { name: "Previous" }).click();
+    await expect.element(rivalPages()).toHaveTextContent("115–120 of 121");
+    await expect.element(rivals().getByText("Rival 114", { exact: true })).toBeVisible();
+    await expect.element(rivals().getByText("Rival 120", { exact: true })).not.toBeInTheDocument();
+    expect(arrows()).toBe(lastPageArrows);
+
+    // A new scope re-ranks the list, so it opens again on the compared rival.
+    await signal().getByRole("button", { name: "7D", exact: true }).click();
+    await expect.element(rivalPages()).toHaveTextContent("121–121 of 121");
+
+    // Clearing the comparison keeps the page; the next scope starts from the top.
+    await compared.click();
+    await expect.element(compared).toHaveAttribute("aria-pressed", "false");
+    await expect.element(rivalPages()).toHaveTextContent("121–121 of 121");
+
+    await signal().getByRole("button", { name: "90D", exact: true }).click();
+    await expect.element(rivalPages()).toHaveTextContent("1–6 of 121");
+
+    // Beside the chart, the arrows sit on the panel's bottom edge.
+    await page.viewport(1440, 900);
+    await expect
+      .poll(() => box(rivals()).bottom - box(rivalPages()).bottom)
+      .toBe(Number.parseFloat(getComputedStyle(rivals().element()).paddingBottom));
+  });
+
   test("an analytics error offers retry without showing a false empty state", async () => {
     const state = analytics();
     state.fail.add("summary");
@@ -148,7 +191,7 @@ describe("home", () => {
     await alert.getByRole("button", { name: "Retry" }).click();
 
     await expect.element(alert).not.toBeInTheDocument();
-    await expect.element(page.getByText("Rival 120", { exact: true })).toBeVisible();
+    await expect.element(rivalPages()).toHaveTextContent("1–6 of 121");
   });
 
   test.each([

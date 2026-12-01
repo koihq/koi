@@ -34,7 +34,7 @@ make site-dev            # Landing with HMR on :5174
 make site-build          # Prerendered landing → ui/site/dist
 make test                # go test ./...
 pnpm --dir ui test       # Vitest: unit (node) + browser (Chromium, MSW) projects
-pnpm --dir ui test:e2e   # Playwright full-stack journeys: real binary, UI and Postgres on :8090
+make e2e                 # Playwright full-stack journeys: real binary, UI and Postgres on :8090
 make format              # Biome safe fixes + gofmt
 make go-format-check     # fail if Go files need formatting
 ```
