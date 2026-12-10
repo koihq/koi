@@ -233,6 +233,59 @@ jobs:
           KOI_IMAGE_TAG: ${{ needs.release.outputs.tag }}
         run: bash .github/scripts/deploy-coolify.sh
 
+  # Lists the release in the official MCP registry once production serves it.
+  # GitHub OIDC grants the io.github.koihq namespace, so the job needs no secret.
+  registry:
+    needs: [release, production]
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+
+      # A rerun after a successful publish finds the version listed and skips it.
+      - name: Check registry
+        id: listed
+        run: |
+          name="$(jq -r .name server.json)"
+          version="$(jq -r .version server.json)"
+          url="https://registry.modelcontextprotocol.io/v0/servers/${name/\//%2F}/versions/$version"
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$url")"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Install cosign
+        if: steps.listed.outputs.status != '200'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        if: steps.listed.outputs.status != '200'
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Publish to MCP registry
+        if: steps.listed.outputs.status != '200'
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+
   retry:
     if: github.event_name == 'workflow_dispatch' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04

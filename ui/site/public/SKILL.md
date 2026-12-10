@@ -20,6 +20,8 @@ there is no API key. If Koi's tools are already available, go to step 2.
   to run `/mcp` and authorize.
 - Codex: `codex mcp add koi --url https://app.getkoi.co/mcp`, then complete OAuth when prompted.
 - Cursor: add an HTTP MCP server named `koi` with this URL in Cursor's MCP settings.
+- Gemini CLI: `gemini mcp add --transport http koi https://app.getkoi.co/mcp`, then ask the user
+  to run `/mcp auth koi`.
 - ChatGPT or Claude on the web: you cannot add a server yourself. Tell the user to add a custom
   connector with this URL and OAuth sign-in, then to come back and paste this prompt again.
 

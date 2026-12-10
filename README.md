@@ -89,7 +89,10 @@ npx skills add koihq/koi --skill koi-setup --skill koi-brief --skill koi-fix
 ```
 
 Run `/mcp` to authorize, then ask your agent to set up Koi for the current project.
-[docs/mcp.md](docs/mcp.md) covers Codex, Cursor, ChatGPT and Claude on the web.
+
+On Koi Cloud, one command connects the server and installs the skills. In Claude Code, run
+`/plugin install koi-geo --marketplace koihq/koi`. [docs/mcp.md](docs/mcp.md) covers the Codex and
+Gemini CLI plugins, Cursor, ChatGPT and Claude on the web.
 
 ## Configuration
 
