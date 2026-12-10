@@ -17,7 +17,8 @@ install.sh          Self-host installer: downloads the release's Compose file an
 skills/             Public agent skills (koi-setup, koi-brief, koi-fix), installed with `npx skills add koihq/koi`;
                     also the Claude plugin (`skills/.claude-plugin/`, listed by `.claude-plugin/marketplace.json`)
 plugin.json         Portable plugin (agent-plugins.org) with mcp.json, assets/ and skills/: Codex marketplace
-                    (`.agents/plugins/marketplace.json`) and the OpenAI ZIP from `make plugin-openai`
+                    (`.agents/plugins/marketplace.json`), Rakazo, Cursor, and the OpenAI ZIP from
+                    `make plugin-openai`, which adds the OAuth block only OpenAI accepts in mcp.json
 gemini-extension.json  Gemini CLI extension; it loads skills/ from the repository root
 server.json         Official MCP registry entry, published by CD after each release
 glama.json          Glama listing maintainers
