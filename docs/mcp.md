@@ -7,10 +7,19 @@ Koi serves an MCP endpoint at `https://<your-host>/mcp`, from the same binary as
 - **Codex:** `codex mcp add koi --url https://<your-host>/mcp`. Complete OAuth when prompted. For local use, use `codex mcp add koi-local --url http://localhost:8080/mcp` and complete OAuth; if needed, run `codex mcp login koi-local`. Codex's shared app-server daemon may not inherit bearer-token environment variables from a new shell. [Codex MCP setup](https://developers.openai.com/resources/docs-mcp)
 - **Claude Code:** `claude mcp add --transport http koi https://<your-host>/mcp`, then run `/mcp` to authorize. [Claude Code MCP setup](https://docs.claude.com/en/docs/claude-code/mcp)
 - **Cursor:** add an HTTP MCP server named `koi` with URL `https://<your-host>/mcp` in Cursor's MCP settings. [Cursor MCP documentation](https://docs.cursor.com/context/model-context-protocol)
+- **Gemini CLI:** `gemini mcp add --transport http koi https://<your-host>/mcp`, then run `/mcp auth koi` to authorize. [Gemini CLI MCP setup](https://geminicli.com/docs/tools/mcp-server/)
 - **ChatGPT web:** add a custom MCP server under Plugins using the public HTTPS URL and OAuth. A local server needs a tunnel. [OpenAI documentation](https://developers.openai.com/api/docs/guides/custom-mcp-server)
 - **Claude web:** add a custom remote connector with the same URL and choose OAuth sign-in. Claude connects from Anthropic's infrastructure. [Anthropic documentation](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
-Plugin or marketplace packages point at this same endpoint.
+## Install as a plugin
+
+On Koi Cloud, a plugin connects the MCP server and installs the three skills below in one step. It updates with each Koi release.
+
+- **Claude Code:** `/plugin install koi-geo --marketplace koihq/koi`, then run `/mcp` to authorize.
+- **Codex:** `codex plugin marketplace add koihq/koi`, then `codex plugin add koi-geo@koi`. Complete OAuth when prompted.
+- **Gemini CLI:** `gemini extensions install https://github.com/koihq/koi`, then run `/mcp auth koi`.
+
+Plugins connect to `app.getkoi.co`. For a self-hosted instance, connect the MCP server yourself and install the skills as described below. Use either the plugin or a manual connection, not both: two `koi` servers give the agent every tool twice.
 
 ## Agent skills
 

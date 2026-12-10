@@ -4,6 +4,12 @@
   "include-v-in-tag": true,
   "initial-version": "0.1.0",
   "bump-minor-pre-major": true,
+  "extra-files": [
+    { "type": "json", "path": "server.json", "jsonpath": "$.version" },
+    { "type": "json", "path": "plugin.json", "jsonpath": "$.version" },
+    { "type": "json", "path": "gemini-extension.json", "jsonpath": "$.version" },
+    { "type": "json", "path": "skills/.claude-plugin/plugin.json", "jsonpath": "$.version" }
+  ],
   "packages": {
     ".": {}
   },

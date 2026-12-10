@@ -36,6 +36,10 @@ When Claude can open web pages, the skills may also ask it to read your site and
 
 This plugin connects to Koi Cloud. If you run your own Koi server, follow the [MCP guide](https://github.com/koihq/koi/blob/main/docs/mcp.md) instead.
 
+## Other agents
+
+The same skills and server install as a plugin in Codex (`codex plugin marketplace add koihq/koi`, then `codex plugin add koi-geo@koi`) and in Gemini CLI (`gemini extensions install https://github.com/koihq/koi`). Other agents can connect the MCP server and add the skills with `npx skills add koihq/koi`, as the [MCP guide](https://github.com/koihq/koi/blob/main/docs/mcp.md) describes.
+
 ## Help
 
 - [Report a problem](https://github.com/koihq/koi/issues)

@@ -14,9 +14,19 @@ ui/                 React SPA (pnpm, Vite)
 ui/site/            Public landing at getkoi.co: separate static build, not embedded in the binary
 docs/               User docs (self-hosting, configuration, MCP, troubleshooting) + architecture, OpenAPI
 install.sh          Self-host installer: downloads the release's Compose file and .env, starts Koi
-skills/             Public agent skills (koi-setup, koi-brief, koi-fix), installed with `npx skills add koihq/koi`
-plugins/openai/     Manifest for the ChatGPT and Codex plugin; `make plugin-openai` packs it with skills/
+skills/             Public agent skills (koi-setup, koi-brief, koi-fix), installed with `npx skills add koihq/koi`;
+                    also the Claude plugin (`skills/.claude-plugin/`, listed by `.claude-plugin/marketplace.json`)
+plugin.json         Portable plugin (agent-plugins.org) with mcp.json, assets/ and skills/: Codex marketplace
+                    (`.agents/plugins/marketplace.json`) and the OpenAI ZIP from `make plugin-openai`
+gemini-extension.json  Gemini CLI extension; it loads skills/ from the repository root
+server.json         Official MCP registry entry, published by CD after each release
+glama.json          Glama listing maintainers
 ```
+
+Release Please sets `version` in server.json, plugin.json, gemini-extension.json and the Claude
+plugin; `.github/scripts/check-manifests.sh` fails CI when one differs from VERSION. The Codex and
+Gemini plugins install the repository root: test them from a clean clone, because a marketplace
+added from a working copy copies everything in it, `.env` and `node_modules` included.
 
 README and docs are for users: keep them short and concrete. Internal plans and runbooks stay out
 of the repository. Self-host variables live in `.env.selfhosted.example`,

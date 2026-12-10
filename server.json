@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.koihq/koi",
+  "title": "Koi",
+  "description": "Open-source tracker for ChatGPT, Gemini and Google AI answers. Briefs your coding agent on the fix.",
+  "version": "0.3.5",
+  "websiteUrl": "https://getkoi.co",
+  "repository": {
+    "url": "https://github.com/koihq/koi",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/koihq/koi/main/assets/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.getkoi.co/mcp"
+    }
+  ]
+}
