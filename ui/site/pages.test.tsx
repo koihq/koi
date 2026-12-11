@@ -7,6 +7,8 @@ import { alternatives, comparePages, comparisonsPage, openSourcePage } from "./a
 import { koiPrice, type Tool, tools } from "./alternatives/tools";
 import { copy } from "./copy";
 import { headFor, pageUrl, sitemapFor } from "./head";
+import { integrationLinks, integrations, integrationsPage } from "./integrations/list";
+import { content as rakazoContent, routinePrompt } from "./integrations/rakazo";
 import { business } from "./legal/business";
 import { notFound, type Page, pageFor, pages } from "./pages";
 
@@ -42,7 +44,7 @@ describe("every page", () => {
   it.each([
     ...pages,
     notFound,
-  ])("$path fits a search result, has one heading and links to the comparisons", async (page) => {
+  ])("$path fits a search result, has one heading and links to the comparisons and integrations", async (page) => {
     expect(page.title.length).toBeGreaterThan(0);
     expect(page.title.length).toBeLessThanOrEqual(60);
     expect(page.description.length).toBeGreaterThan(0);
@@ -51,7 +53,9 @@ describe("every page", () => {
     const markup = await markupOf(page);
 
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1);
-    for (const { path } of comparePages) expect(markup).toContain(`href="${path}"`);
+    for (const { path } of [...comparePages, ...integrationLinks]) {
+      expect(markup).toContain(`href="${path}"`);
+    }
   });
 });
 
@@ -72,7 +76,8 @@ describe("headFor", () => {
     expect(await types(pageFor("/"))).toEqual(["SoftwareApplication", "FAQPage"]);
     expect(await types(pageFor("/privacy"))).toEqual([]);
     expect(await types(pageFor("/alternatives"))).toEqual(["BreadcrumbList"]);
-    for (const { path } of [...alternatives, openSourcePage]) {
+    expect(await types(pageFor(integrationsPage.path))).toEqual(["BreadcrumbList"]);
+    for (const { path } of [...alternatives, openSourcePage, ...integrations]) {
       expect(await types(pageFor(path))).toEqual(["Article", "BreadcrumbList", "FAQPage"]);
     }
   });
@@ -179,6 +184,63 @@ describe("alternatives pages", () => {
       expect(koiPrice(option.prompts)).toBe(`€${option.euros}`);
     }
     expect(() => koiPrice(16)).toThrow();
+  });
+});
+
+describe("integration pages", () => {
+  it.each(
+    integrations,
+  )("$path shows the host's way in, every prompt it lets you copy and who wrote it", async ({
+    path,
+    content,
+  }) => {
+    const markup = await markupOf(pageFor(path));
+    const integration = await content();
+    const shows = (text: string) => expectShown(markup, text);
+
+    expect(markup).toContain(`href="${integration.cta.href}"`);
+    shows(integration.disclosure);
+
+    // How to install comes before what it does: the steps are in the first view, not a scroll away.
+    const firstStep = renderToStaticMarkup(integration.surfaces[0].steps[0].title);
+    expect(markup.indexOf(firstStep)).toBeGreaterThan(-1);
+    expect(markup.indexOf(firstStep)).toBeLessThan(markup.indexOf('id="jobs"'));
+
+    // What the scene sends is what the page lets you copy, so both are there as text.
+    for (const job of integration.jobs) shows(job.thread("week").ask);
+    for (const { steps } of integration.surfaces) {
+      for (const step of steps) if (step.copy) shows(step.copy.text);
+    }
+    for (const { url } of integration.sources) expect(markup).toContain(`href="${url}"`);
+    for (const { q } of integration.questions) shows(q);
+  });
+
+  it("links Rakazo's integrations and shows their badge", async () => {
+    const markup = await markupOf(pageFor("/integrations/rakazo"));
+
+    expect(markup).toContain('href="https://rakazo.com/integrations/"');
+    expect(markup).toContain('alt="Koi on Rakazo"');
+  });
+
+  it("asks for the routine on the chosen schedule, with the same instruction", () => {
+    const prompts = (["day", "week", "month"] as const).map(routinePrompt);
+    const instruction =
+      "Tell me which questions I lost, who was named instead and which pages the engines cited.";
+
+    expect(new Set(prompts).size).toBe(3);
+    for (const prompt of prompts) expect(prompt.endsWith(instruction)).toBe(true);
+
+    // The job's title follows the schedule, so "Every day" never sits under "The Monday check".
+    const { jobs } = rakazoContent;
+    const titles = jobs[0].cadences?.map((choice) => choice.title) ?? [];
+
+    expect(new Set(titles).size).toBe(3);
+  });
+
+  it("the index sums up every integration page", async () => {
+    const markup = await markupOf(pageFor(integrationsPage.path));
+
+    for (const { summary } of integrations) expectShown(markup, summary);
   });
 });
 

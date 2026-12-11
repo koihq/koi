@@ -23,6 +23,14 @@ Each page puts Koi next to one tool, with prices and features checked on that co
 - [Koi vs Elmo](https://getkoi.co/alternatives/elmo): both MIT licensed; Elmo has more engines and checks, Koi has unlimited brands.
 - [Open source AEO tools](https://getkoi.co/open-source-aeo-tools): Koi, Elmo, GetCito, Limelit Open, OneGlanse, GEO/AEO Tracker and Ansvisor.
 
+## Integrations
+
+Koi connects to the agent you already use with one sign-in and no API key. It tracks ChatGPT, Gemini, Google AI Mode and Google AI Overviews; these are where the results are read and acted on.
+
+- [Koi for Claude](https://getkoi.co/integrations/claude): the Koi GEO plugin for Claude Code, Cowork and the Claude app.
+- [Koi on Rakazo](https://getkoi.co/integrations/rakazo): a bot on its own computer runs the weekly check and opens the fix.
+- [All integrations](https://getkoi.co/integrations): Claude, Rakazo, Codex, Gemini CLI, Cursor and other agents.
+
 ## Docs
 
 - [Source code](https://github.com/koihq/koi)

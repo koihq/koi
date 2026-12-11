@@ -15,6 +15,10 @@ export const links = {
   correction: "https://github.com/koihq/koi/issues/new?template=correction.yml",
   privacy: "/privacy",
   terms: "/terms",
+  rakazoListing: "https://rakazo.com/integrations/koi",
+  rakazoIntegrations: "https://rakazo.com/integrations/",
+  claudePlugins:
+    "https://claude.ai/customize/plugins/id/9854844b-be1a-4e16-afe7-72744e8a5e00%40anthropic-plugin-directory?via=directory",
 };
 
 export const agentPrompt =
@@ -76,6 +80,7 @@ export const copy = {
   nav: {
     home: "Koi home",
     pricing: "Pricing",
+    integrations: "Integrations",
     docs: "Docs",
     github: "GitHub",
     signIn: "Sign in",
@@ -281,6 +286,21 @@ export const copy = {
     closingBody:
       "The first Koi check is free and needs no card: 5 prompts, asked once on all four engines.",
   },
+  integrations: {
+    koi: "Koi",
+    cadenceLabel: "How often",
+    checked: "Checked on",
+    on: "on",
+    correct: "Found a mistake? Tell us on GitHub.",
+    guide: "The MCP guide has the steps",
+    end: ".",
+    index: {
+      heading: "Koi works with the agent you already use.",
+      lead: "One sign-in, no API key. Every agent reads the same answers and sources, and the brief tells it what to fix.",
+      setUp: (name: string) => `Set up Koi in ${name}`,
+      selfHosted: "Running Koi on your own server? Connect your instance's /mcp address instead.",
+    },
+  },
   legal: {
     updated: "Last updated",
     cookieSettings: "Cookie settings",
@@ -288,6 +308,7 @@ export const copy = {
   footer: {
     product: "Product",
     compare: "Compare",
+    integrations: "Integrations",
     openSource: "Open source",
     legal: "Legal",
     source: "Source code",

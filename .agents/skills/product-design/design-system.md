@@ -200,5 +200,36 @@ the product.
 - Under the table: who wrote it, the date checked, a link to every page read, and how to report a
   mistake. No ratings, reviews or testimonials.
 
+### Integration pages
+
+`ui/site/integrations` holds one page per host Koi runs in (`/integrations/claude`,
+`/integrations/rakazo`) and an index at `/integrations` that lists every agent with the line that
+installs it. The header links the index beside Pricing; the footer's Integrations column links
+every page.
+
+- A visitor arrives from the host's listing to install, so the first view says what it is and how
+  to start: the heading, the lead and the host's own way in on the left, the install steps on the
+  right (stacked under the call to action on a phone). No marks above the heading: the heading names
+  both products and the call to action carries the host's mark.
+- The install panel shows one place at a time (Claude Code or the app, Rakazo's cloud or a server),
+  chosen with text pills. Without JavaScript the pills hide and every place shows under its name.
+- Then two jobs, each a tile: run-in copy and the prompt to copy on the left, the job on the right,
+  bleeding off the tile's edges. The job is a screen recording from the host's app when the job has
+  one (`recording`), and `ThreadDemo` until then. The sketch is Koi's own thread, titled "Agent" or
+  "Your bot", never the host's name, and it shows no host dialog: it must not pass for the host's
+  interface. Its message is the copy box's text, word for word; a routine's "how often" pills
+  rewrite the prompt, the message and the job's title in place without replaying.
+- Recordings come from a demo account on the seeded Koi brand, cropped to the app's window, with no
+  personal data. They load nothing until near, play once at half visible, hold the last frame as
+  the poster and stay on the poster with controls under reduced motion.
+- The host's way in is its own: Rakazo's dark badge (vendored, never hotlinked) or Koi GEO in
+  Claude's plugin directory. "Run a free check" sits beside it.
+- Commands and URLs are text to paste in a quiet pill with a copy button, in Hanken Grotesk.
+- What the host is, what the integration adds and what the agent may do in Koi are questions, not
+  sections. The first says Koi does not track the host's own answers: a page at
+  `/integrations/claude` must never read as "Koi tracks Claude".
+- Under the closing call: who wrote the page and that the host has not reviewed it, the date
+  checked, the host's pages read, and how to report a mistake. No implied endorsement.
+
 `ui/site/public/SKILL.md` is what the "Start with an agent" prompt points to. Keep its steps in
 line with `skills/koi-setup/SKILL.md`.

@@ -6,6 +6,7 @@ import gemini from "./assets/logos/gemini.svg";
 import github from "./assets/logos/github.svg";
 import githubDark from "./assets/logos/github-dark.svg";
 import google from "./assets/logos/google.svg";
+import rakazo from "./assets/logos/rakazo.png";
 import { engineNames, engineShortNames } from "./copy";
 
 export type Engine = keyof typeof engineNames;
@@ -120,5 +121,60 @@ export function AgentStack({ size = 16 }: { size?: number }) {
         </span>
       ))}
     </span>
+  );
+}
+
+export type HostId = "claude" | "rakazo";
+
+const hosts: Record<HostId, { name: string; src: string }> = {
+  claude: { name: "Claude", src: claude },
+  rakazo: { name: "Rakazo", src: rakazo },
+};
+
+/** A host Koi runs in, as its own mark. The name is the label unless a word beside it says it. */
+export function HostLogo({
+  host,
+  size = 16,
+  decorative = false,
+  className,
+}: {
+  host: HostId;
+  size?: number;
+  decorative?: boolean;
+  className?: string;
+}) {
+  return (
+    <img
+      src={hosts[host].src}
+      alt={decorative ? "" : hosts[host].name}
+      width={size}
+      height={size}
+      draggable={false}
+      className={className ?? "site-logo"}
+    />
+  );
+}
+
+export type AgentId = "codex" | "gemini" | "cursor";
+
+/** The other agents the integrations index lists, each as its mark. The row's name labels it. */
+export function AgentLogo({ agent, size = 16 }: { agent: AgentId; size?: number }) {
+  if (agent === "cursor") {
+    return (
+      <img
+        src={cursor}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        className="site-logo dark:invert"
+      />
+    );
+  }
+
+  return agent === "codex" ? (
+    <Art light={chatgpt} dark={chatgptDark} size={size} label="" />
+  ) : (
+    <Art light={gemini} size={size} label="" />
   );
 }

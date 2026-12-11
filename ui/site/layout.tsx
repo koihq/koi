@@ -6,11 +6,13 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { comparePages } from "./alternatives/list";
 import mark from "./assets/koi-mark-64.png";
+import { useClipboard } from "./clipboard";
 import { agentPrompt, copy, links } from "./copy";
+import { integrationLinks, integrationsPage } from "./integrations/list";
 import { analyticsEnabled, CookieSettingsButton } from "./legal/cookie-settings";
 import { AgentStack, GithubLogo } from "./logos";
 import type { Question } from "./schema";
@@ -46,24 +48,7 @@ export function LinkButton({
  * the prompt itself.
  */
 function AgentPill({ onFailure }: { onFailure?: () => void }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function copyPrompt() {
-    window.clearTimeout(timer.current);
-
-    try {
-      await navigator.clipboard.writeText(agentPrompt);
-      setState("copied");
-    } catch {
-      setState("failed");
-      onFailure?.();
-    }
-
-    timer.current = window.setTimeout(() => setState("idle"), 2600);
-  }
+  const { state, copy: copyPrompt } = useClipboard(agentPrompt, onFailure);
 
   return (
     <div className="site-agent-pill">
@@ -144,6 +129,12 @@ function Header() {
           className="hidden rounded-control px-3 py-2 text-body text-muted-foreground transition-colors hover:text-foreground sm:block"
         >
           {copy.nav.pricing}
+        </a>
+        <a
+          href={integrationsPage.path}
+          className="hidden rounded-control px-3 py-2 text-body text-muted-foreground transition-colors hover:text-foreground sm:block"
+        >
+          {copy.nav.integrations}
         </a>
         <a
           href={links.docs}
@@ -235,7 +226,7 @@ function FooterLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** The comparisons are reached from here: the page header keeps to the product. */
+/** The comparisons and integrations are reached from here: the page header keeps to the product. */
 function Footer() {
   const { footer } = copy;
 
@@ -248,12 +239,20 @@ function Footer() {
         <p className="text-xs text-muted-foreground">{footer.owner}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5">
         <FooterColumn title={footer.product}>
           <FooterLink href="/#pricing">{copy.nav.pricing}</FooterLink>
           <FooterLink href={links.app}>{copy.nav.start}</FooterLink>
           <FooterLink href={links.signIn}>{copy.nav.signIn}</FooterLink>
           <FooterLink href={links.skill}>{footer.skill}</FooterLink>
+        </FooterColumn>
+
+        <FooterColumn title={footer.integrations}>
+          {integrationLinks.map((page) => (
+            <FooterLink key={page.path} href={page.path}>
+              {page.name}
+            </FooterLink>
+          ))}
         </FooterColumn>
 
         <FooterColumn title={footer.compare}>

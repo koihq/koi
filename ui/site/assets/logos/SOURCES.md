@@ -12,3 +12,5 @@ their products and remain subject to each owner's brand guidelines.
 | `claude.svg`, `cursor.svg` | Copied from `ui/src/assets/mcp-clients` |
 | `rivals/elmo.png` | [Elmo on GitHub](https://github.com/elmohq), its organization picture at 128px, downloaded on 2026-11-25 |
 | other `rivals/*.png` | [Logo.dev](https://www.logo.dev), each company's domain at 128px, for the comparison and the demo |
+| `rakazo.png` | [Rakazo brand kit](https://rakazo.com/brand), `brand/kit/rakazo-icon.png` resized from 1024px to 128px, downloaded on 2026-12-11. Rakazo asks: "Do not alter the mascot or imply an endorsement." |
+| `../badges/available-on-rakazo-dark.svg` | Rakazo's "Available on Rakazo" badge, `rakazo.com/brand/badges/available-on-rakazo-dark.svg`, copied unchanged on 2026-12-11. It links to Koi's listing on Rakazo |

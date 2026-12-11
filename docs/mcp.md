@@ -15,7 +15,9 @@ Koi serves an MCP endpoint at `https://<your-host>/mcp`, from the same binary as
 
 On Koi Cloud, a plugin connects the MCP server and installs the three skills below in one step. It updates with each Koi release.
 
-- **Claude Code:** `/plugin install koi-geo --marketplace koihq/koi`, then run `/mcp` to authorize.
+- **Claude Code:** `/plugin install koi-geo --marketplace koihq/koi`, or find Koi GEO under Discover in `/plugin`, then run `/mcp` to authorize.
+- **Claude app and Cowork:** in Customize > Plugins, search for Koi GEO in Claude's plugin directory, choose Add, then connect Koi from the plugin's page.
+- **Rakazo:** in Integrations, search for Koi, choose Connect and sign in, then Use in this bot. On a self-hosted Rakazo server without the catalog, choose + > From GitHub and paste `https://github.com/koihq/koi`.
 - **Codex:** `codex plugin marketplace add koihq/koi`, then `codex plugin add koi-geo@koi`. Complete OAuth when prompted.
 - **Gemini CLI:** `gemini extensions install https://github.com/koihq/koi`, then run `/mcp auth koi`.
 
