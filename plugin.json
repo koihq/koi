@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "koi-geo",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Open-source AI visibility tracking. See whether ChatGPT, Gemini and Google AI recommend your product, and who they name instead.",
   "author": {
     "name": "Koi",

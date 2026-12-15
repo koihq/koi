@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/koihq/koi/compare/v0.3.5...v0.3.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* redesign the integration pages and correct the Claude sign-in steps ([#98](https://github.com/koihq/koi/issues/98)) ([52d159d](https://github.com/koihq/koi/commit/52d159d6735d5a686cf05b28dd64759394c60c73))
+
 ## [0.3.5](https://github.com/koihq/koi/compare/v0.3.4...v0.3.5) (2026-12-01)
 
 
