@@ -14,6 +14,7 @@ import { EngineChip, EngineLogo, engineList, GithubLogo } from "./logos";
 import { Pond } from "./pond/ponds";
 import recorded from "./summary/summary-data.json";
 import { SummaryMock } from "./summary/summary-mock";
+import { Tile } from "./tile";
 
 /** The summary is laid out for this width and scaled to fit, so the hero shows its wide layout. */
 const APP_WIDTH = 1320;
@@ -133,40 +134,6 @@ const passedOver = [...recorded.prompts]
       (left, right) => (right.metric.rate ?? 0) - (left.metric.rate ?? 0),
     )[0],
   }));
-
-const tileSpans = {
-  one: "",
-  wide: "md:col-span-2",
-  row: "md:col-span-2 xl:col-span-1",
-};
-
-/** A bento tile: run-in copy at the top, its picture below. Every tile shares radius, gap and padding. */
-function Tile({
-  title,
-  body,
-  span = "one",
-  aside,
-  children,
-}: {
-  title: string;
-  body: string;
-  /** wide: two thirds from xl and the full row below it. row: one third from xl, the full row below. */
-  span?: "one" | "wide" | "row";
-  aside?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <article className={`site-tile ${tileSpans[span]}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 sm:p-7">
-        <h3 className="site-tile-copy max-w-110">
-          {title} <span className="text-muted-foreground">{body}</span>
-        </h3>
-        {aside}
-      </div>
-      {children}
-    </article>
-  );
-}
 
 /**
  * ChatGPT and Gemini as tiles, and Google's two answer surfaces in one wide card, because they

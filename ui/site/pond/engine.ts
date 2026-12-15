@@ -5,7 +5,8 @@
  * silhouette readable at a coarse grid, where sampling a yes or no at each point would break it up.
  *
  * The fish form a shoal: each holds a slot in staggered rows and faces the same way, so they never
- * pile up or overlap, and hundreds still read as fish. A slow swell runs through the rows.
+ * pile up or overlap, and hundreds still read as fish. A slow swell runs through the rows. In a
+ * current the same shoal swims on from left to right instead, lap after lap.
  */
 
 const SPINE = 16;
@@ -23,6 +24,21 @@ export type FishSpec = {
 
 export type Slot = { x: number; y: number };
 type Ring = { x: number; y: number; radius: number; age: number };
+
+/** The middle of the logo the shoal swims under, and how far it reaches. */
+export type Logo = { x: number; y: number; radius: number };
+
+/** A current carries the shoal from left to right, under a logo, instead of holding it in place. */
+export type Current = {
+  /** Pixels the shoal swims in one frame at 60 a second. */
+  speed: number;
+  /** One lap. A fish that leaves on the right comes back on the left, in its place in the row. */
+  lap: number;
+  /** The line a row swims along: the height at `x` of the row that starts at `y`. */
+  path: (x: number, y: number, logo: Logo) => number;
+  /** Whether the row that starts at `y` passes under the logo. Only its fish can turn orange. */
+  passesUnder: (y: number, logo: Logo) => boolean;
+};
 
 export type PondOptions = {
   step: number;
@@ -42,6 +58,12 @@ export class Fish {
   phase: number;
   life = 1;
   leaving = false;
+  /** In a current, where a named fish turns orange. Infinity when it does not pass the logo. */
+  gate = Number.POSITIVE_INFINITY;
+  /** This fish's own place between -1 and 1, for what should differ from its neighbours. */
+  readonly drift: number;
+  /** The logo that gate belongs to. */
+  logo: Logo | null = null;
   slot: Slot;
   points: { x: number; y: number }[];
 
@@ -54,6 +76,7 @@ export class Fish {
     this.x = slot.x;
     this.y = slot.y;
     this.phase = phase;
+    this.drift = Math.sin(phase * 91.7);
     this.points = Array.from({ length: SPINE }, (_, index) => ({
       x: slot.x - (index * spec.size) / SPINE,
       y: slot.y,
@@ -69,7 +92,7 @@ export class Fish {
   }
 
   /** Paints the body, fins, tail and eye. Every part winds the same way, so overlaps stay solid. */
-  paint(context: CanvasRenderingContext2D, fill: string) {
+  paint(context: CanvasRenderingContext2D, fill: string | CanvasGradient) {
     const size = this.size;
     const spine = this.points.map((point, index) => {
       const t = index / (SPINE - 1);
@@ -202,6 +225,14 @@ export class PondEngine {
   private cellContext: CanvasRenderingContext2D;
   private water = document.createElement("canvas");
   private rings: Ring[] = [];
+  private current: Current | null = null;
+  /** Where the logo is, and where the rows bend to, which follows it when it moves. */
+  private logo: Logo = { x: 0, y: 0, radius: 1 };
+  private aim: Logo = { x: 0, y: 0, radius: 1 };
+  /** 1 as the shoal darts to another logo, and back to 0 as it settles into the current. */
+  private rush = 0;
+  /** How far from the logo the shoal has heard that it moved. */
+  private reach = 0;
   private ratio = 1;
   private frame = 0;
   private last = 0;
@@ -287,6 +318,69 @@ export class PondEngine {
     }
   }
 
+  /** Sets the shoal swimming. Call it before `setShoal`, whose slots are where the fish start. */
+  setCurrent(current: Current, logo: Logo) {
+    this.current = current;
+    this.logo = logo;
+    this.aim = { ...logo };
+  }
+
+  /**
+   * Turns the shoal towards another logo. The news spreads from the logo in both directions, so the
+   * orange starts there again instead of switching everywhere at once.
+   */
+  steer(logo: Logo) {
+    const { current } = this;
+
+    if (!current) {
+      return;
+    }
+
+    this.logo = logo;
+
+    if (this.still) {
+      this.aim = { ...logo };
+
+      for (const fish of this.fish) {
+        this.passGate(fish, current);
+        this.carry(fish, current);
+      }
+
+      this.draw();
+
+      return;
+    }
+
+    this.rush = 1;
+    this.reach = 0;
+  }
+
+  /** Each fish turns at its own point under the logo, so the colour never changes along a line. */
+  private passGate(fish: Fish, current: Current) {
+    const { x, radius } = this.logo;
+
+    fish.gate = current.passesUnder(fish.slot.y, this.logo)
+      ? x + fish.drift * radius * 0.45
+      : Number.POSITIVE_INFINITY;
+    fish.logo = this.logo;
+  }
+
+  /** Lays a fish along its row's line, so the whole body follows the bend its head took. */
+  private carry(fish: Fish, current: Current) {
+    const segment = fish.size / SPINE;
+
+    for (let index = 0; index < SPINE; index++) {
+      const x = fish.slot.x - index * segment;
+      const swell = Math.sin(this.clock * 0.022 + x * 0.006 + fish.slot.y * 0.01) * 4;
+
+      fish.points[index].x = x;
+      fish.points[index].y = current.path(x, fish.slot.y, this.aim) + swell;
+    }
+
+    fish.x = fish.points[0].x;
+    fish.y = fish.points[0].y;
+  }
+
   /**
    * Seats the shoal. Fish already in the pond swim to their new slot and size; new ones fade in
    * with a ripple, and the ones no longer needed fade out where they are.
@@ -305,6 +399,7 @@ export class PondEngine {
 
       if (fish) {
         fish.slot = slot;
+        fish.named = specs[index].named;
         fish.targetSize = specs[index].size;
         continue;
       }
@@ -328,6 +423,13 @@ export class PondEngine {
         fish.x = fish.slot.x;
         fish.y = fish.slot.y;
         fish.straighten();
+      }
+    }
+
+    if (this.current) {
+      for (const fish of this.fish) {
+        this.passGate(fish, this.current);
+        this.carry(fish, this.current);
       }
     }
 
@@ -384,7 +486,14 @@ export class PondEngine {
   };
 
   private tick(delta: number) {
+    const turn = 1 - 0.93 ** delta;
+
     this.clock += delta;
+    this.rush *= 0.95 ** delta;
+    this.reach += 18 * delta;
+    this.aim.x += (this.logo.x - this.aim.x) * turn;
+    this.aim.y += (this.logo.y - this.aim.y) * turn;
+    this.aim.radius += (this.logo.radius - this.aim.radius) * turn;
 
     for (const fish of this.fish) {
       fish.size += (fish.targetSize - fish.size) * Math.min(1, 0.06 * delta);
@@ -395,6 +504,24 @@ export class PondEngine {
         fish.life = Math.min(1, fish.life + 0.03 * delta);
       }
 
+      fish.phase += (0.07 + 0.16 * this.rush) * delta;
+
+      if (this.current) {
+        fish.slot.x += this.current.speed * (1 + 11 * this.rush) * delta;
+
+        // The tail trails half a body past the spine, so the fish is out of sight when it turns back.
+        if (fish.slot.x - fish.size * 1.5 > this.width) {
+          fish.slot.x -= this.current.lap;
+        }
+
+        if (fish.logo !== this.logo && Math.abs(fish.slot.x - this.logo.x) < this.reach) {
+          this.passGate(fish, this.current);
+        }
+
+        this.carry(fish, this.current);
+        continue;
+      }
+
       // A slow swell passes through the rows, so the shoal reads as one living body of fish.
       const wave = this.clock * 0.022 + fish.slot.x * 0.006;
       const targetX = fish.slot.x + Math.cos(wave) * 3;
@@ -402,7 +529,6 @@ export class PondEngine {
 
       fish.x += (targetX - fish.x) * Math.min(1, 0.11 * delta);
       fish.y += (targetY - fish.y) * Math.min(1, 0.11 * delta);
-      fish.phase += 0.07 * delta;
 
       const segment = fish.size / SPINE;
       const settle = Math.min(1, 0.05 * delta);
@@ -433,6 +559,31 @@ export class PondEngine {
     }
 
     this.rings = this.rings.filter((ring) => ring.age < 1);
+  }
+
+  /** Named fish are orange. In a current they turn orange at their gate, the head before the tail. */
+  private fillOf(fish: Fish, context: CanvasRenderingContext2D) {
+    const value = Math.round(GREYS[fish.depth] * 255);
+    const grey = `rgb(${value},${value},${value})`;
+
+    if (!fish.named) {
+      return grey;
+    }
+
+    if (!this.current) {
+      return ORANGE;
+    }
+
+    if (fish.slot.x < fish.gate) {
+      return grey;
+    }
+
+    const fill = context.createLinearGradient(fish.gate - 1, 0, fish.gate + 1, 0);
+
+    fill.addColorStop(0, grey);
+    fill.addColorStop(1, ORANGE);
+
+    return fill;
   }
 
   draw() {
@@ -466,11 +617,9 @@ export class PondEngine {
     );
 
     for (const fish of order) {
-      const grey = Math.round(GREYS[fish.depth] * 255);
-
       cell.globalAlpha = Math.max(0, Math.min(1, fish.life));
 
-      const eye = fish.paint(cell, fish.named ? ORANGE : `rgb(${grey},${grey},${grey})`);
+      const eye = fish.paint(cell, this.fillOf(fish, cell));
 
       fish.eye(cell, eye, step);
     }

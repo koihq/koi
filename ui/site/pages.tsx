@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { alternatives, comparisonsPage, openSourcePage } from "./alternatives/list";
 import { copy } from "./copy";
 import { pageUrl } from "./head";
+import { integrations, integrationsPage } from "./integrations/list";
 import { SiteLayout } from "./layout";
 import { articleSchema, breadcrumbSchema, faqSchema, softwareSchema } from "./schema";
 
@@ -44,6 +45,36 @@ function alternativesPage({ name, rival, content, ...page }: (typeof alternative
       return (
         <SiteLayout>
           <ComparisonPage rival={rival} content={await content()} />
+        </SiteLayout>
+      );
+    },
+  };
+}
+
+/** Koi, then the index of integrations, then the host's page. */
+function integrationTrail(page?: { path: string; name: string }) {
+  const trail = [
+    { name: "Koi", url: pageUrl("/") },
+    { name: integrationsPage.name, url: pageUrl(integrationsPage.path) },
+  ];
+
+  return breadcrumbSchema(page ? [...trail, { name: page.name, url: pageUrl(page.path) }] : trail);
+}
+
+function integrationPage({ content, ...page }: (typeof integrations)[number]): Page {
+  return {
+    ...page,
+    jsonLd: async () => [
+      articleSchema({ ...page, url: pageUrl(page.path) }),
+      integrationTrail(page),
+      faqSchema((await content()).questions),
+    ],
+    load: async () => {
+      const { IntegrationPage } = await import("./integrations/integration-page");
+
+      return (
+        <SiteLayout>
+          <IntegrationPage content={await content()} updated={page.updated} />
         </SiteLayout>
       );
     },
@@ -98,6 +129,20 @@ export const pages: Page[] = [
       );
     },
   },
+  {
+    ...integrationsPage,
+    jsonLd: async () => [integrationTrail()],
+    load: async () => {
+      const { IntegrationsPage } = await import("./integrations/integrations-page");
+
+      return (
+        <SiteLayout>
+          <IntegrationsPage />
+        </SiteLayout>
+      );
+    },
+  },
+  ...integrations.map(integrationPage),
   {
     path: "/privacy",
     ...copy.meta.privacy,

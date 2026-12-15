@@ -6,6 +6,7 @@ import gemini from "./assets/logos/gemini.svg";
 import github from "./assets/logos/github.svg";
 import githubDark from "./assets/logos/github-dark.svg";
 import google from "./assets/logos/google.svg";
+import rakazo from "./assets/logos/rakazo-mascot.png";
 import { engineNames, engineShortNames } from "./copy";
 
 export type Engine = keyof typeof engineNames;
@@ -120,5 +121,40 @@ export function AgentStack({ size = 16 }: { size?: number }) {
         </span>
       ))}
     </span>
+  );
+}
+
+export type HostId = "claude" | "rakazo" | "codex" | "gemini" | "cursor";
+
+/** The landing is dark only, so a host with two versions of its mark uses the light-on-dark one. */
+const hosts: Record<HostId, { name: string; src: string; invert?: boolean }> = {
+  claude: { name: "Claude", src: claude },
+  rakazo: { name: "Rakazo", src: rakazo },
+  codex: { name: "Codex", src: chatgptDark },
+  gemini: { name: "Gemini CLI", src: gemini },
+  cursor: { name: "Cursor", src: cursor, invert: true },
+};
+
+/** A host Koi runs in, as its own mark. The name is the label unless a word beside it says it. */
+export function HostLogo({
+  host,
+  size = 16,
+  decorative = false,
+}: {
+  host: HostId;
+  size?: number;
+  decorative?: boolean;
+}) {
+  const { name, src, invert } = hosts[host];
+
+  return (
+    <img
+      src={src}
+      alt={decorative ? "" : name}
+      width={size}
+      height={size}
+      draggable={false}
+      className={`site-logo ${invert ? "invert" : ""}`}
+    />
   );
 }
