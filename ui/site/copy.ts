@@ -297,7 +297,10 @@ export const copy = {
     index: {
       heading: "Koi works with the agent you already use.",
       lead: "One sign-in, no API key. Every agent reads the same answers and sources, and the brief tells it what to fix.",
-      setUp: (name: string) => `Set up Koi in ${name}`,
+      agentsLabel: "Your agent",
+      other: "Any other agent",
+      otherTitle: "Set up Koi in any other agent.",
+      otherLead: "It needs to take skills and remote MCP servers.",
       selfHosted: "Running Koi on your own server? Connect your instance's /mcp address instead.",
     },
   },

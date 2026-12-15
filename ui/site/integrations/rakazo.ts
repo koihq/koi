@@ -1,8 +1,9 @@
 import { links } from "../copy";
+import { comparisonPullRequest } from "../demos/scenes/comparison";
 import {
   type Cadence,
   firstCheck,
-  firstPrompt,
+  firstJob,
   type Integration,
   installLead,
   koiAbout,
@@ -11,24 +12,13 @@ import {
 
 /** Facts checked on Rakazo's own site and docs on 2026-12-11: integrations, routines, plugins. */
 
-const routines: Record<Cadence, { when: string; since: string; saved: string; divider: string }> = {
-  day: {
-    when: "Every day at 9am",
-    since: "since yesterday",
-    saved: "Routine saved · Every day, 9:00",
-    divider: "Tomorrow, 9:00",
-  },
-  week: {
-    when: "Every Monday at 9am",
-    since: "this week",
-    saved: "Routine saved · Every Monday, 9:00",
-    divider: "Monday, 9:00",
-  },
+const routines: Record<Cadence, { when: string; since: string; ran: string }> = {
+  day: { when: "Every day at 9am", since: "since yesterday", ran: "Today" },
+  week: { when: "Every Monday at 9am", since: "this week", ran: "Monday, December 14" },
   month: {
     when: "On the 1st of every month at 9am",
     since: "this month",
-    saved: "Routine saved · 1st of the month, 9:00",
-    divider: "December 1, 9:00",
+    ran: "Tuesday, December 1",
   },
 };
 
@@ -42,19 +32,16 @@ export function routinePrompt(cadence: Cadence) {
 const fixPrompt =
   "Prepare a Koi brief, apply its first action to my site's repository and open a pull request for me to review.";
 
-// The scenes are Koi's own sketch of a bot's thread, not Rakazo's interface, so they carry no
-// Rakazo title. A screen recording from Rakazo replaces each one once it exists (`recording`).
-const bot = { title: "Your bot", placeholder: "Message your bot" };
-
+// The scenes draw what each job ends with, in Koi's own look: they are not Rakazo's interface. A
+// screen recording from Rakazo replaces each one once it exists (`recording`).
 const signIn = {
   title: "Sign in to Koi.",
   body: "Choose Allow. Your bot can read and change your brand, prompts and checks. It can't change what you pay.",
 };
 
 const giveItABot = {
+  ...firstJob("Open Koi in Integrations, choose Use in this bot, then send it the first job."),
   title: "Give it a bot.",
-  body: "Open Koi in Integrations, choose Use in this bot, then send it the first job.",
-  copy: { text: firstPrompt, label: "Copy prompt" },
 };
 
 export const content: Integration = {
@@ -97,42 +84,37 @@ export const content: Integration = {
     {
       title: "The Monday check.",
       body: "A routine asks Koi what changed and reports in the chat you set it up in, Slack and Telegram included.",
-      demo: "A bot saves a routine, reads the latest answers from Koi on the four engines and reports which questions were lost and who was named instead.",
+      demo: "A bot posts in a team's channel: two questions lost, with the engine and who it names now, Peec AI and Elmo. Someone replies and asks for the pull request.",
       copyLabel: "Copy prompt",
       cadences: [
         { value: "day", label: "Every day", title: "The daily check." },
         { value: "week", label: "Every Monday", title: "The Monday check." },
         { value: "month", label: "Every month", title: "The monthly check." },
       ],
-      thread: (cadence) => ({
-        ...bot,
-        ask: routinePrompt(cadence),
-        saved: routines[cadence].saved,
-        divider: routines[cadence].divider,
-        steps: ["Read the latest answers from Koi", "Compared them with the last report"],
-        enginesAt: 0,
-        question: "Since the last report",
-        report:
-          "You lost 2 questions. For “Best AEO tool for agencies”, ChatGPT now names Peec AI and cites peec.ai. Gemini and AI Mode still name you on 9 of 12. Want me to prepare the fix?",
+      ask: routinePrompt,
+      scene: (cadence) => ({
+        kind: "report",
+        channel: "# ai-visibility",
+        when: routines[cadence].ran,
+        from: { host: "rakazo", name: "Your bot", time: "9:00" },
+        text: `You lost 2 questions ${routines[cadence].since}.`,
+        lost: [
+          { engine: "chatgpt", question: "Best AEO tool for agencies", now: "peec" },
+          { engine: "googleAiMode", question: "Open source alternative to Profound", now: "elmo" },
+        ],
+        ask: "Want me to prepare the fix?",
+        reply: { name: "Anna", text: "Yes, open a pull request." },
       }),
     },
     {
       title: "The fix, while you're away.",
       body: "It turns Koi's brief into a pull request on its own computer. You review the diff.",
-      demo: "A bot prepares a Koi brief, edits the site's repository, opens a pull request and reports what changed.",
+      demo: "Pull request 41 adds a Koi and Profound comparison page, line by line. The checks pass and it waits for your review.",
       copyLabel: "Copy prompt",
-      thread: () => ({
-        ...bot,
-        ask: fixPrompt,
-        steps: [
-          "Prepared the brief: 3 actions",
-          "Read tryprofound.com and peec.ai",
-          "Added docs/compare/profound.md",
-          "Opened pull request #41",
-        ],
-        question: "Pull request #41",
-        report:
-          "It adds a Profound comparison and answers self-hosting on /pricing. Koi asks the engines again tomorrow.",
+      ask: () => fixPrompt,
+      scene: () => ({
+        ...comparisonPullRequest,
+        meta: "Your bot wants to merge 1 commit into main",
       }),
     },
   ],

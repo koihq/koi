@@ -2,42 +2,45 @@ import { Fragment, useState } from "react";
 import { StatusTabs } from "@/components/blocks/status-tabs";
 import { formatDay } from "../alternatives/parts";
 import { copy, links } from "../copy";
-import { ThreadDemo } from "../demos/thread-demo";
+import { JobScene } from "../demos/scenes/job-scene";
 import { Faq } from "../layout";
 import { TextLink } from "../legal/legal-page";
+import { Crossing } from "../pond/crossing";
 import type { Cadence, Integration, Job } from "./content";
-import { CtaRow, InstallPanel, PromptCopy } from "./parts";
+import { CtaRow, Install, PromptCopy } from "./parts";
 import { HostRecording } from "./recording";
 
 const { integrations: words } = copy;
 
 /**
- * What the page is and how to start, in the first view: the heading and the host's way in on one
- * side, the steps to install on the other. Stacked on a phone, the steps follow the call to action.
+ * What the page is, beside the host's logo with the shoal swimming under it. The picture runs the
+ * full width of the window behind the words; on a phone it follows them.
  */
 function Hero({ content }: { content: Integration }) {
   return (
-    <header className="grid items-start gap-x-16 gap-y-12 pt-32 pb-24 sm:pt-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div>
-        <h1 className="site-display max-w-200">{content.heading}</h1>
-        <p className="site-lead mt-6 max-w-150 text-muted-foreground">{content.lead}</p>
-        <div className="mt-8">
-          <CtaRow cta={content.cta} />
+    <header className="site-crossing-hero">
+      <div className="mx-auto w-full max-w-340 px-4 sm:px-7">
+        <div className="lg:max-w-[42%]">
+          <h1 className="site-display">{content.heading}</h1>
+          <p className="site-lead mt-6 max-w-150 text-muted-foreground">{content.lead}</p>
+          <div className="mt-8">
+            <CtaRow cta={content.cta} />
+          </div>
         </div>
       </div>
-      <InstallPanel content={content} />
+      <Crossing host={content.host} />
     </header>
   );
 }
 
 /**
- * One job: its run-in copy and the prompt that starts it, beside the job being done. That is the
- * host's own recording once there is one, and Koi's sketch of the thread until then. The sketch's
- * message is the prompt, so choosing how often rewrites both in place.
+ * One job: its run-in copy and the prompt that starts it, beside what it ends with. That is the
+ * host's own recording once there is one, and Koi's drawing of the result until then. Choosing how
+ * often a routine runs rewrites the prompt, the title and the day in place.
  */
 function JobTile({ job }: { job: Job }) {
   const [cadence, setCadence] = useState<Cadence>("week");
-  const thread = job.thread(cadence);
+  const ask = job.ask(cadence);
   const title = job.cadences?.find((choice) => choice.value === cadence)?.title ?? job.title;
 
   return (
@@ -56,7 +59,7 @@ function JobTile({ job }: { job: Job }) {
               onChange={setCadence}
             />
           )}
-          <PromptCopy text={thread.ask} label={job.copyLabel} />
+          <PromptCopy text={ask} label={job.copyLabel} />
         </div>
         {job.recording ? (
           <div className="site-product mt-auto min-w-0 ps-6 max-sm:pe-6 sm:ps-7 lg:ps-0 lg:pt-7">
@@ -68,7 +71,7 @@ function JobTile({ job }: { job: Job }) {
             aria-label={job.demo}
             className="site-product mt-auto min-w-0 ps-6 max-sm:pe-6 sm:ps-7 lg:ps-0 lg:pt-7"
           >
-            <ThreadDemo thread={thread} />
+            <JobScene scene={job.scene(cadence)} />
           </div>
         )}
       </div>
@@ -110,9 +113,12 @@ function Sources({ content, updated }: { content: Integration; updated: string }
 export function IntegrationPage({ content, updated }: { content: Integration; updated: string }) {
   return (
     <>
-      <article className="mx-auto max-w-340 px-4 sm:px-7">
+      <article>
         <Hero content={content} />
-        <Jobs content={content} />
+        <div className="mx-auto max-w-340 px-4 sm:px-7">
+          <Install content={content} />
+          <Jobs content={content} />
+        </div>
       </article>
       <Faq items={content.questions} />
       <div className="mx-auto max-w-340 px-4 sm:px-7">

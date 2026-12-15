@@ -29,6 +29,9 @@ Koi connects to the agent you already use with one sign-in and no API key. It tr
 
 - [Koi for Claude](https://getkoi.co/integrations/claude): the Koi GEO plugin for Claude Code, Cowork and the Claude app.
 - [Koi on Rakazo](https://getkoi.co/integrations/rakazo): a bot on its own computer runs the weekly check and opens the fix.
+- [Koi for Codex](https://getkoi.co/integrations/codex): the Koi plugin for Codex CLI, from Koi's own marketplace.
+- [Koi for Gemini CLI](https://getkoi.co/integrations/gemini-cli): Koi as a Gemini CLI extension, installed with one command.
+- [Koi in Cursor](https://getkoi.co/integrations/cursor): Koi's MCP server in Cursor, the editor now called Grok Build.
 - [All integrations](https://getkoi.co/integrations): Claude, Rakazo, Codex, Gemini CLI, Cursor and other agents.
 
 ## Docs

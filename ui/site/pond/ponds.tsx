@@ -1,12 +1,12 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { type FishSpec, PondEngine, type Slot } from "./engine";
 
-type Zone = { x: number; y: number; rx: number; ry: number };
+export type Zone = { x: number; y: number; rx: number; ry: number };
 
 const SHOAL_ASPECT = 0.62;
 
-/** The panel's box in the pond's coordinates, kept clear of fish. */
-function zoneOf(panel: HTMLElement | null, canvas: HTMLCanvasElement | null): Zone | null {
+/** An element's box in the pond's coordinates, as a middle and two half sides. */
+export function zoneOf(panel: HTMLElement | null, canvas: HTMLCanvasElement | null): Zone | null {
   const box = panel?.getBoundingClientRect();
   const origin = canvas?.getBoundingClientRect();
 

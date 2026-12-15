@@ -2,15 +2,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import catalog from "../../pkg/pricing/catalog.json";
+import plugin from "../../skills/.claude-plugin/plugin.json";
+import pluginServers from "../../skills/.mcp.json";
 import { koiTopics } from "./alternatives/comparison";
 import { alternatives, comparePages, comparisonsPage, openSourcePage } from "./alternatives/list";
 import { koiPrice, type Tool, tools } from "./alternatives/tools";
 import { copy } from "./copy";
 import { headFor, pageUrl, sitemapFor } from "./head";
+import { content as claudeContent } from "./integrations/claude";
 import { integrationLinks, integrations, integrationsPage } from "./integrations/list";
 import { content as rakazoContent, routinePrompt } from "./integrations/rakazo";
 import { business } from "./legal/business";
 import { notFound, type Page, pageFor, pages } from "./pages";
+import llms from "./public/llms.txt?raw";
 
 const markupOf = async (page: Page) => renderToStaticMarkup(await page.load());
 /** Copy as React writes it, apostrophes and all. */
@@ -198,7 +202,7 @@ describe("integration pages", () => {
     const integration = await content();
     const shows = (text: string) => expectShown(markup, text);
 
-    expect(markup).toContain(`href="${integration.cta.href}"`);
+    if (integration.cta) expect(markup).toContain(`href="${integration.cta.href}"`);
     shows(integration.disclosure);
 
     // How to install comes before what it does: the steps are in the first view, not a scroll away.
@@ -206,13 +210,21 @@ describe("integration pages", () => {
     expect(markup.indexOf(firstStep)).toBeGreaterThan(-1);
     expect(markup.indexOf(firstStep)).toBeLessThan(markup.indexOf('id="jobs"'));
 
-    // What the scene sends is what the page lets you copy, so both are there as text.
-    for (const job of integration.jobs) shows(job.thread("week").ask);
+    for (const job of integration.jobs) shows(job.ask("week"));
     for (const { steps } of integration.surfaces) {
       for (const step of steps) if (step.copy) shows(step.copy.text);
     }
     for (const { url } of integration.sources) expect(markup).toContain(`href="${url}"`);
     for (const { q } of integration.questions) shows(q);
+  });
+
+  it("names the plugin's server the way Claude Code lists it", async () => {
+    const [server] = Object.keys(pluginServers.mcpServers);
+    const listed = `plugin:${plugin.name}:${server}`;
+    const { surfaces, questions } = claudeContent;
+
+    expect(surfaces[0].steps.some((step) => step.body.includes(`choose ${listed} `))).toBe(true);
+    expect(questions.some(({ q }) => q.includes(listed))).toBe(true);
   });
 
   it("links Rakazo's integrations and shows their badge", async () => {
@@ -237,10 +249,24 @@ describe("integration pages", () => {
     expect(new Set(titles).size).toBe(3);
   });
 
-  it("the index sums up every integration page", async () => {
+  it("the index leads to every integration page and sets up any other agent", async () => {
     const markup = await markupOf(pageFor(integrationsPage.path));
+    const main = markup.slice(markup.indexOf("<main"), markup.indexOf("</main>"));
 
-    for (const { summary } of integrations) expectShown(markup, summary);
+    for (const { path, name, summary } of integrations) {
+      expect(main).toContain(`href="${path}"`);
+      expectShown(main, name);
+      expectShown(main, summary);
+    }
+
+    // The link for agents without a page lands on their steps.
+    expect(main).toContain('href="#any-other-agent"');
+    expect(main).toContain('id="any-other-agent"');
+    expectShown(main, "npx skills add koihq/koi");
+  });
+
+  it("is listed for agents in llms.txt", () => {
+    for (const { path } of integrationLinks) expect(llms).toContain(`(${pageUrl(path)})`);
   });
 });
 

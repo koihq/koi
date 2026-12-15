@@ -144,8 +144,8 @@ HTML and self-hosted binaries never ship it. It uses the app's primitives; price
   seeded Koi brand (`summary-data.json`). It is inert, so it routes, fetches and saves nothing and
   scrolls past as cheaply as an image. Above 720px it is laid out at 1320px and scaled; below that it
   takes the phone's width, as the app does. Keep its markup in step with the summary page.
-- The pond (`ui/site/pond`) appears twice: in pricing, one koi per prompt, and as a fixed shoal behind
-  the closing call to action. It is a halftone on black, in staggered rows so hundreds still read as
+- The pond (`ui/site/pond`) appears twice on the home page: in pricing, one koi per prompt, and as a
+  fixed shoal behind the closing call to action. Integration pages set it in a current (below). It is a halftone on black, in staggered rows so hundreds still read as
   fish, beside a panel it never swims under. Orange means AI named you; nothing else on the page is
   orange except the mark. It pauses off screen and holds still under reduced motion.
 - Pricing says you pay for prompts, not features. It names no competitor and has no comparison
@@ -202,28 +202,50 @@ the product.
 
 ### Integration pages
 
-`ui/site/integrations` holds one page per host Koi runs in (`/integrations/claude`,
-`/integrations/rakazo`) and an index at `/integrations` that lists every agent with the line that
-installs it. The header links the index beside Pricing; the footer's Integrations column links
-every page.
+`ui/site/integrations` holds one page per host Koi runs in (Claude, Rakazo, Codex, Gemini CLI,
+Cursor) and an index at `/integrations` that leads to them. The header links the index beside
+Pricing; the footer's Integrations column links every page.
 
-- A visitor arrives from the host's listing to install, so the first view says what it is and how
-  to start: the heading, the lead and the host's own way in on the left, the install steps on the
-  right (stacked under the call to action on a phone). No marks above the heading: the heading names
-  both products and the call to action carries the host's mark.
-- The install panel shows one place at a time (Claude Code or the app, Rakazo's cloud or a server),
+- A host page opens on its picture (`Crossing` in `ui/site/pond/crossing.tsx`): the host's logo, large,
+  on a round glass above the pond, with the shoal swimming under it from left to right. Fish go in
+  grey and some of those that pass under the logo come out orange, which means what it means
+  everywhere: AI named you. Never all of them, because that would be a promise. From `lg` the water
+  runs behind the heading, the lead and the first action, and stays clear of the navigation; on a
+  phone it is a band under them.
+- The index uses the same water with every agent on its own glass, scattered and of different sizes
+  like leaves, never in a grid. A glass is a link and always leads to a page; agents without one
+  share a glass that lands on their steps below. Pointing at a glass or focusing it turns the shoal
+  to it and changes the line under the lead.
+- The glass (`.site-glass`) is a full circle and clear: the fish stay visible through it, darker in the
+  middle where the logo has to read. `surface-float` is for text and blurs too much for this. Radii
+  come from the tokens, or are full for pills and circles; never a value of their own.
+- Logos are the host's own files, whole and in their colours: never drawn in halftone, recoloured or
+  animated, and without a square behind them. Rakazo's is the transparent mascot from its brand kit.
+- The install steps come right under the picture, side by side from `lg`, with what there is to copy
+  on one line. They show one place at a time (Claude Code or the app, Rakazo's cloud or a server),
   chosen with text pills. Without JavaScript the pills hide and every place shows under its name.
-- Then two jobs, each a tile: run-in copy and the prompt to copy on the left, the job on the right,
-  bleeding off the tile's edges. The job is a screen recording from the host's app when the job has
-  one (`recording`), and `ThreadDemo` until then. The sketch is Koi's own thread, titled "Agent" or
-  "Your bot", never the host's name, and it shows no host dialog: it must not pass for the host's
-  interface. Its message is the copy box's text, word for word; a routine's "how often" pills
-  rewrite the prompt, the message and the job's title in place without replaying.
+- A server a Claude Code plugin brings is listed as `plugin:koi-geo:koi`, and is hidden while a server
+  the person added has the same address. Say both wherever the page sends someone to `/mcp`.
+- Then two jobs, each a tile: run-in copy and the prompt to copy on the left, what the job ends with on
+  the right, bleeding off the tile's edges. That is a screen recording from the host's app when the job
+  has one (`recording`), and a scene from `ui/site/demos/scenes` until then.
+- A scene shows the result, not a chat: what each engine named (`answers`), a ranked brief
+  (`brief`), a report in the team's channel (`report`), a change to review (`change`) or the tracked
+  questions (`questions`). It is data in the page's content file, so a new job picks a kind and fills
+  it in. Two jobs on one page never use the same kind.
+- Engines, competitors, GitHub and Slack appear as their real marks, on Koi's own surfaces: a scene may
+  recall the product it belongs to and must not pass for its interface. Numbers come from the demo
+  brand in `summary-data.json` where it has them. What a page says about a competitor in a scene is
+  checked like any other claim.
+- A routine's "how often" pills rewrite the prompt, the title and the day in place without replaying.
 - Recordings come from a demo account on the seeded Koi brand, cropped to the app's window, with no
   personal data. They load nothing until near, play once at half visible, hold the last frame as
   the poster and stay on the poster with controls under reduced motion.
 - The host's way in is its own: Rakazo's dark badge (vendored, never hotlinked) or Koi GEO in
-  Claude's plugin directory. "Run a free check" sits beside it.
+  Claude's plugin directory. "Run a free check" sits beside it, and is the first action for a host
+  that does not list Koi.
+- Each page needs its own facts: how that host installs and signs in, two jobs that suit it and the
+  questions its users ask. A page that only changes the name is not worth publishing.
 - Commands and URLs are text to paste in a quiet pill with a copy button, in Hanken Grotesk.
 - What the host is, what the integration adds and what the agent may do in Koi are questions, not
   sections. The first says Koi does not track the host's own answers: a page at

@@ -26,7 +26,7 @@ export const integrations: IntegrationEntry[] = [
     description:
       "Install Koi GEO in Claude Code, Cowork or the Claude app. Ask who ChatGPT, Gemini and Google AI recommend instead of you, then let Claude make the fix.",
     summary: "The Koi GEO plugin for Claude Code, Cowork and the Claude app.",
-    updated: "2026-12-11",
+    updated: "2026-12-15",
     content: async () => (await import("./claude")).content,
   },
   {
@@ -40,6 +40,39 @@ export const integrations: IntegrationEntry[] = [
     updated: "2026-12-11",
     content: async () => (await import("./rakazo")).content,
   },
+  {
+    path: "/integrations/codex",
+    host: "codex",
+    name: "Codex",
+    title: "Koi for Codex: AI visibility tracking in your terminal",
+    description:
+      "Install the Koi plugin in Codex. Ask who ChatGPT, Gemini and Google AI recommend instead of you, get a brief with evidence, then let Codex make the fix.",
+    summary: "The Koi plugin for Codex CLI, from Koi's own marketplace.",
+    updated: "2026-12-15",
+    content: async () => (await import("./codex")).content,
+  },
+  {
+    path: "/integrations/gemini-cli",
+    host: "gemini",
+    name: "Gemini CLI",
+    title: "Koi for Gemini CLI: the AI visibility extension",
+    description:
+      "Add Koi to Gemini CLI as an extension. See where Gemini, ChatGPT and Google AI leave you out, who they name instead, and what to fix first.",
+    summary: "Koi as a Gemini CLI extension, installed with one command.",
+    updated: "2026-12-15",
+    content: async () => (await import("./gemini-cli")).content,
+  },
+  {
+    path: "/integrations/cursor",
+    host: "cursor",
+    name: "Cursor",
+    title: "Connect Koi to Cursor, now Grok Build",
+    description:
+      "Add Koi's MCP server to Cursor, now called Grok Build. See who ChatGPT, Gemini and Google AI recommend instead of you, then fix the page where you edit it.",
+    summary: "Koi's MCP server in Cursor, the editor now called Grok Build.",
+    updated: "2026-12-15",
+    content: async () => (await import("./cursor")).content,
+  },
 ];
 
 /** Every agent Koi works with, on one page. */
@@ -49,7 +82,7 @@ export const integrationsPage = {
   title: "Koi integrations: Claude, Rakazo, Codex, Cursor",
   description:
     "Connect Koi to the agent you already use: Claude Code, Claude, Rakazo, Codex, Cursor and Gemini CLI. One sign-in, no API key.",
-  updated: "2026-12-11",
+  updated: "2026-12-15",
 };
 
 /** What the footer's Integrations column links to. */

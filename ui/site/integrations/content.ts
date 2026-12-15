@@ -1,4 +1,4 @@
-import type { Thread } from "../demos/thread-demo";
+import type { Scene } from "../demos/scenes/scene";
 import type { HostId } from "../logos";
 import type { Question } from "../schema";
 
@@ -22,8 +22,10 @@ export type Job = {
   body: string;
   /** The scene's or the recording's accessible description. */
   demo: string;
-  /** The scene for a cadence. Its `ask` is the prompt the page lets you copy. */
-  thread: (cadence: Cadence) => Thread;
+  /** The prompt that starts it. A routine's names its schedule. */
+  ask: (cadence: Cadence) => string;
+  /** What it ends with, drawn. A routine's says when it ran. */
+  scene: (cadence: Cadence) => Scene;
   copyLabel: string;
   /** A routine's choices, each with the title it gives the job. Only a scheduled job has them. */
   cadences?: { value: Cadence; label: string; title: string }[];
@@ -36,6 +38,13 @@ export type Step = {
   copy?: { text: string; label: string };
 };
 
+/** The last step everywhere: the first job to give the agent. */
+export const firstJob = (body: string): Step => ({
+  title: "Ask.",
+  body,
+  copy: { text: firstPrompt, label: "Copy prompt" },
+});
+
 /** One place the integration is installed: Claude Code or the Claude app, Rakazo's cloud or a server. */
 export type Surface = { name: string; steps: Step[] };
 
@@ -45,10 +54,12 @@ export type Integration = {
   hostName: string;
   heading: string;
   lead: string;
-  cta: { kind: "badge" | "button"; href: string; label: string };
+  /** The host's own listing of Koi. Without one, the first action is the free check. */
+  cta?: { kind: "badge" | "button"; href: string; label: string };
   installTitle: string;
   /** Names the choice between surfaces for assistive technology: "Where you use Claude". */
   surfacesLabel: string;
+  /** One, or a choice of several. */
   surfaces: Surface[];
   installLead: string;
   /** The line under the steps for people who run Koi on their own server. */

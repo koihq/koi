@@ -360,6 +360,251 @@ html:not(.js) .site-surface-tabs,
   display: none;
 }
 
+/* A host's logo with the shoal swimming under it. From lg the water fills the header behind the
+   words, comes out of the dark beside them and stays clear of the navigation; below that it is a
+   band of its own under them. */
+.site-crossing-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 8rem;
+}
+
+.site-crossing {
+  position: relative;
+  height: 20rem;
+  margin-top: 2.5rem;
+}
+
+.site-crossing-water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 18% 82%, transparent);
+}
+
+/* Six logos need more water than one. */
+.site-crossing-agents {
+  height: 27rem;
+}
+
+/* Round and clear: the fish stay visible through it and turn orange under the logo. Darker in the
+   middle, where the logo has to read over them, and lit along the top edge. It is clearer than
+   `surface-float`, whose blur is for text. */
+.site-glass {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 0%, #ffffff1f, transparent 58%),
+    radial-gradient(circle, #000000b8 30%, #0000006b 70%);
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    inset 0 1.5px 1px #ffffff4d,
+    inset 0 -14px 28px -18px #ffffff40;
+  backdrop-filter: blur(1.5px) saturate(140%);
+}
+
+.site-glass .site-logo {
+  width: 48%;
+  height: 48%;
+}
+
+.site-crossing-glass {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11rem;
+  height: 11rem;
+  translate: -50% -50%;
+}
+
+@media (min-width: 64rem) {
+  .site-crossing-hero {
+    display: grid;
+    align-items: center;
+    min-height: 40rem;
+    padding-top: 4rem;
+  }
+
+  .site-crossing {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: auto;
+    margin-top: 0;
+  }
+
+  .site-crossing-water {
+    mask-image:
+      linear-gradient(to right, transparent 44%, #000 62%),
+      linear-gradient(to bottom, transparent 11%, #000 28% 84%, transparent);
+    mask-composite: intersect;
+  }
+
+  .site-crossing-glass {
+    top: 52%;
+    left: min(73%, 50% + 34rem);
+    width: 17rem;
+    height: 17rem;
+  }
+}
+
+/* The index: every agent on its own glass in the same water. They are scattered and of different
+   sizes, like leaves on a pond, and keep inside the page's column. Each leads to its page; the one
+   you point at is the one the shoal swims under. */
+.site-agents {
+  position: absolute;
+  inset: 0;
+}
+
+.site-agent {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+}
+
+.site-agent a {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: #c4c4cb;
+  transition:
+    box-shadow 200ms ease,
+    color 200ms ease,
+    scale 160ms var(--ease-out);
+}
+
+.site-agent a[data-active] {
+  box-shadow:
+    inset 0 0 0 1.5px #ffffff73,
+    inset 0 1.5px 1px #ffffff80,
+    inset 0 -14px 28px -18px #ffffff66;
+  color: var(--foreground);
+}
+
+.site-agent a:active:not(:focus-visible) {
+  scale: 0.97;
+}
+
+.site-agent a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* The name sits under the glass, on its own dark pill so the fish never run through the letters. */
+.site-agent-name {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 50%;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background: #000000e6;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.site-agent:nth-child(1) {
+  --x: 24%;
+  --y: 23%;
+  --size: 7rem;
+}
+
+.site-agent:nth-child(2) {
+  --x: 63%;
+  --y: 54%;
+  --size: 6.25rem;
+}
+
+.site-agent:nth-child(3) {
+  --x: 62%;
+  --y: 15%;
+  --size: 4.75rem;
+}
+
+.site-agent:nth-child(4) {
+  --x: 21%;
+  --y: 67%;
+  --size: 4.75rem;
+}
+
+.site-agent:nth-child(5) {
+  --x: 87%;
+  --y: 35%;
+  --size: 4.25rem;
+}
+
+.site-agent:nth-child(6) {
+  --x: 51%;
+  --y: 86%;
+  --size: 3.25rem;
+}
+
+@media (min-width: 64rem) {
+  .site-agent-name {
+    top: calc(100% + 0.5rem);
+    font-size: 0.8125rem;
+  }
+
+  .site-agent:nth-child(1) {
+    --x: min(59%, 50% + 8.1rem);
+    --y: 34%;
+    --size: 11.5rem;
+  }
+
+  .site-agent:nth-child(2) {
+    --x: min(78.5%, 50% + 25.6rem);
+    --y: 61%;
+    --size: 9.5rem;
+  }
+
+  .site-agent:nth-child(3) {
+    --x: min(75%, 50% + 22.5rem);
+    --y: 22%;
+    --size: 7rem;
+  }
+
+  .site-agent:nth-child(4) {
+    --x: min(62.5%, 50% + 11.3rem);
+    --y: 75%;
+    --size: 7rem;
+  }
+
+  .site-agent:nth-child(5) {
+    --x: min(90.3%, 50% + 36.2rem);
+    --y: 38%;
+    --size: 6.25rem;
+  }
+
+  .site-agent:nth-child(6) {
+    --x: min(91%, 50% + 36.9rem);
+    --y: 82%;
+    --size: 4.75rem;
+  }
+}
+
+/* The words beside the water follow the glass you point at. Without JavaScript they all show. */
+.js .site-agent-line:not([data-active]) {
+  visibility: hidden;
+}
+
+.js .site-agent-line {
+  grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-agent a:active:not(:focus-visible) {
+    scale: 1;
+  }
+}
+
 /* A recording from the host's app, cropped by the tile's right and bottom edges like a scene. */
 .site-recording {
   display: block;

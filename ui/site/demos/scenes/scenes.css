@@ -1,0 +1,789 @@
+/* The job scenes of the integration pages. Each is one surface cropped by the tile's right and bottom
+   edges: it runs 44px past the stage, so the right padding keeps every word inside the crop. */
+.ks {
+  .ks-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: 880px;
+    height: 470px;
+    padding: 26px 72px 0 28px;
+    border-radius: 16px;
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .ks-label {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .ks-title {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .ks-label + .ks-title {
+    margin-block-start: 2px;
+  }
+
+  .ks-title span {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+
+  .ks-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 24px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--signal-pill);
+    color: var(--foreground);
+    font-size: 12px;
+  }
+
+  .ks-pill[data-open] {
+    background: color-mix(in srgb, var(--positive) 20%, transparent);
+    color: var(--positive);
+  }
+
+  /* Answers: engine, what it named, whether you are in it. One grid, so every row lines up. */
+  .ks-answers {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 20px;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  .ks-answers[data-on] {
+    opacity: 1;
+  }
+
+  .ks-answer {
+    display: grid;
+    grid-template-columns: 170px 1fr 148px;
+    gap: 12px;
+    align-items: center;
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .ks-answer__engine {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    opacity: 0.4;
+    transition: opacity 300ms ease;
+  }
+
+  .ks-answer[data-on] .ks-answer__engine {
+    opacity: 1;
+  }
+
+  .ks-answer__named {
+    display: flex;
+    gap: 22px;
+  }
+
+  .ks-brand {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity 360ms ease,
+      transform 520ms var(--ease-out);
+  }
+
+  .ks-brand:nth-child(2) {
+    transition-delay: 110ms;
+  }
+
+  .ks-answer[data-on] .ks-brand {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ks-answer__you {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 360ms ease 220ms;
+  }
+
+  .ks-answer[data-on] .ks-answer__you {
+    opacity: 1;
+  }
+
+  .ks-answer__you:is([data-outcome="cited"], [data-outcome="mentioned"]) {
+    color: var(--foreground);
+  }
+
+  .ks-answer__ticks {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ks-tick {
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--foreground);
+    opacity: 0.13;
+    transition:
+      opacity 260ms ease,
+      background-color 260ms ease;
+  }
+
+  .ks-tick[data-on] {
+    background: var(--positive);
+    opacity: 1;
+  }
+
+  .ks-total {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    width: fit-content;
+    margin-block-start: 18px;
+    padding: 10px 20px 10px 10px;
+    border-radius: 999px;
+    background: var(--signal-pill);
+    font-size: 16px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 400ms ease,
+      transform 600ms var(--ease-out);
+  }
+
+  .ks-total[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Brief: ranked actions, the first one open. The gap card stands in front, over empty sheet. */
+  .ks-actions {
+    display: grid;
+    gap: 22px;
+    margin-block-start: 26px;
+  }
+
+  .ks-action {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 14px;
+    max-width: 490px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 360ms ease,
+      transform 560ms var(--ease-out);
+  }
+
+  .ks-action[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ks-action__rank {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--signal-pill);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ks-action__title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 28px;
+  }
+
+  .ks-facts {
+    display: grid;
+    gap: 12px;
+    padding-block: 14px 8px;
+  }
+
+  .ks-fact {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .ks-fact__term {
+    color: var(--muted-foreground);
+  }
+
+  .ks-fact .site-logo {
+    margin: -2px 7px 0 0;
+  }
+
+  .ks-gap {
+    position: absolute;
+    top: 118px;
+    left: 566px;
+    display: grid;
+    gap: 16px;
+    width: 236px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--popover);
+    box-shadow: var(--ss-shadow-satellite);
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 460ms ease,
+      transform 760ms var(--ease-out);
+  }
+
+  .ks-gap[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ks-gap__row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 8px 10px;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .ks-gap__count {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ks-gap__track {
+    grid-column: 1 / -1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--signal-pill);
+  }
+
+  .ks-gap__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--foreground);
+    transform-origin: 0 50%;
+    transition: transform 900ms var(--ease-out) 200ms;
+  }
+
+  /* Report: a team's chat. The channel, a day, the message and the reply. */
+  .ks-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 880px;
+    height: 470px;
+  }
+
+  .ks-chat {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    background: var(--background);
+  }
+
+  .ks-chat__channel {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 12px 20px;
+    border-block-end: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ks-chat__thread {
+    padding: 14px 72px 0 20px;
+  }
+
+  .ks-chat__day {
+    margin-block-end: 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .ks-message {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 6px 8px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .ks-message__face {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--signal-pill);
+  }
+
+  .ks-message__face[data-person] {
+    background: #3b6ea8;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .ks-message__from {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-weight: 600;
+  }
+
+  .ks-message__from span {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .ks-message__ask {
+    padding-block-start: 10px;
+  }
+
+  .ks-lost {
+    margin-block-start: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--signal-pill);
+  }
+
+  .ks-lost__q {
+    font-weight: 600;
+  }
+
+  .ks-lost__now {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin-block-start: 3px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+  }
+
+  .ks-lost__now b {
+    margin-inline-start: -1px;
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  /* Change: the file is the subject, so its lines are real and few. */
+  .ks-change__head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .ks-change__meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-block-start: 10px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+
+  .ks-file {
+    margin-block-start: 20px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .ks-file__name {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px 9px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .ks-file__count {
+    display: flex;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ks-file__count [data-kind="add"],
+  .ks-line[data-kind="add"] span {
+    color: var(--positive);
+  }
+
+  .ks-file__count [data-kind="del"],
+  .ks-line[data-kind="del"] span {
+    color: var(--negative);
+  }
+
+  .ks-file__lines {
+    padding-block-end: 10px;
+  }
+
+  .ks-line {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 16px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .ks-line[data-on] {
+    opacity: 1;
+  }
+
+  .ks-line[data-kind="add"] {
+    background: color-mix(in srgb, var(--positive) 11%, transparent);
+  }
+
+  .ks-line[data-kind="del"] {
+    background: color-mix(in srgb, var(--negative) 11%, transparent);
+    color: var(--muted-foreground);
+  }
+
+  .ks-change__foot {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 18px;
+    font-size: 14px;
+  }
+
+  .ks-change__check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .ks-change__next {
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 13px;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 400ms ease,
+      transform 560ms var(--ease-out);
+  }
+
+  .ks-change__check[data-on],
+  .ks-change__next[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Questions: what moved, or the one that should not be there. */
+  .ks-headline {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    margin-block-start: 2px;
+    color: var(--muted-foreground);
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .ks-headline span {
+    color: var(--foreground);
+    font-size: 46px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .ks-questions {
+    display: grid;
+    gap: 4px;
+    margin: 20px -12px 0;
+  }
+
+  .ks-question {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 360ms ease,
+      transform 520ms var(--ease-out),
+      background-color 360ms ease;
+  }
+
+  .ks-question[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ks-questions[data-settled]:has([data-flag]) .ks-question:not([data-flag]) {
+    opacity: 0.42;
+  }
+
+  .ks-questions[data-settled] .ks-question[data-flag] {
+    background: var(--signal-pill);
+  }
+
+  .ks-question__text {
+    text-wrap: pretty;
+  }
+
+  .ks-question__flag {
+    background: var(--foreground);
+    color: var(--background);
+    opacity: 0;
+    transition: opacity 360ms ease 160ms;
+  }
+
+  .ks-questions[data-settled] .ks-question__flag {
+    opacity: 1;
+  }
+
+  .ks-move {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    align-items: center;
+    width: 218px;
+  }
+
+  .ks-move__track {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--signal-pill);
+  }
+
+  .ks-move__bar {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--positive);
+    transform-origin: 0 50%;
+    transition: transform 1100ms var(--ease-in-out);
+  }
+
+  .ks-move[data-down] .ks-move__bar {
+    background: var(--negative);
+  }
+
+  /* Where it was: a mark on the track that the bar leaves or passes. */
+  .ks-move__was {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 16px;
+    border-radius: 1px;
+    background: var(--foreground);
+  }
+
+  .ks-move__value {
+    width: 42px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .ss-stage[data-layout="compact"] {
+    .ks-sheet {
+      width: 358px;
+      height: 490px;
+      padding: 18px 16px 0;
+    }
+
+    .ks-title {
+      font-size: 17px;
+    }
+
+    .ks-answers {
+      gap: 12px;
+      margin-block-start: 16px;
+    }
+
+    .ks-answer {
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      height: auto;
+      font-size: 14px;
+    }
+
+    .ks-answer__you {
+      font-size: 13px;
+      grid-area: 1 / 2;
+    }
+
+    .ks-answer__named,
+    .ks-answer__ticks {
+      grid-column: 1 / -1;
+    }
+
+    .ks-answer__ticks {
+      justify-content: space-between;
+    }
+
+    .ks-total {
+      width: auto;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .ks-action {
+      gap: 12px;
+    }
+
+    .ks-action__title {
+      font-size: 15px;
+    }
+
+    .ks-fact {
+      grid-template-columns: 1fr;
+      gap: 0;
+      font-size: 13px;
+    }
+
+    .ks-facts {
+      padding-block: 6px 4px;
+    }
+
+    .ks-actions {
+      gap: 10px;
+      margin-block-start: 14px;
+    }
+
+    /* The phone keeps the evidence and what to do. The check is in the brief itself. */
+    .ks-fact:last-child {
+      display: none;
+    }
+
+    .ks-gap {
+      top: 304px;
+      left: 16px;
+      gap: 10px;
+      width: 326px;
+      padding: 14px;
+    }
+
+    .ks-window {
+      width: 358px;
+      height: 490px;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .ks-chat__thread {
+      padding: 10px 14px 0;
+    }
+
+    .ks-chat__channel {
+      padding-inline: 14px;
+    }
+
+    .ks-message {
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .ks-lost {
+      padding: 8px 12px;
+    }
+
+    .ks-lost__now {
+      font-size: 13px;
+    }
+
+    .ks-change__meta {
+      flex-wrap: wrap;
+    }
+
+    .ks-file {
+      margin-block-start: 14px;
+    }
+
+    .ks-line {
+      padding-inline: 12px;
+      font-size: 13px;
+    }
+
+    .ks-change__foot {
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .ks-headline {
+      flex-direction: column;
+      gap: 0;
+      font-size: 14px;
+    }
+
+    .ks-headline span {
+      font-size: 38px;
+    }
+
+    .ks-question {
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+      font-size: 14px;
+    }
+
+    .ks-question__flag {
+      align-self: flex-start;
+    }
+
+    .ks-move {
+      width: 100%;
+    }
+  }
+}
