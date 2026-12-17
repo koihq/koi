@@ -3,7 +3,7 @@
   "name": "io.github.koihq/koi",
   "title": "Koi",
   "description": "Open-source tracker for ChatGPT, Gemini and Google AI answers. Briefs your coding agent on the fix.",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "websiteUrl": "https://getkoi.co",
   "repository": {
     "url": "https://github.com/koihq/koi",

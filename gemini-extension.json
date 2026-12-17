@@ -1,6 +1,6 @@
 {
   "name": "koi-geo",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Open-source tracker for ChatGPT, Gemini and Google AI answers. Briefs your coding agent on the fix.",
   "mcpServers": {
     "koi": {
