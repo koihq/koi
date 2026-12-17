@@ -15,7 +15,7 @@ import (
 
 const DefaultHost = "https://eu.i.posthog.com"
 
-// EmailLookup returns a user's email. The client uses it to skip excluded accounts.
+// EmailLookup returns a user's email. The client sets it on the person and skips excluded accounts.
 type EmailLookup func(ctx context.Context, userID uuid.UUID) (string, error)
 
 type Client struct {
@@ -23,12 +23,13 @@ type Client struct {
 	excluded map[string]struct{}
 	lookup   EmailLookup
 
-	mu      sync.Mutex
-	skipped map[uuid.UUID]bool
+	mu     sync.Mutex
+	emails map[uuid.UUID]string
 }
 
-// New starts a client that queues events and sends them in batches. Accounts whose email is in
-// excludedEmails, such as the team's own, send nothing.
+// New starts a client that queues events and sends them in batches. Each event sets the user's
+// email on their person, because the browser identifies only visitors who allow analytics cookies.
+// Accounts whose email is in excludedEmails, such as the team's own, send nothing.
 func New(key, host string, excludedEmails []string, lookup EmailLookup) (*Client, error) {
 	client, err := posthog.NewWithConfig(key, posthog.Config{
 		Endpoint:        host,
@@ -51,12 +52,17 @@ func New(key, host string, excludedEmails []string, lookup EmailLookup) (*Client
 		client:   client,
 		excluded: excluded,
 		lookup:   lookup,
-		skipped:  map[uuid.UUID]bool{},
+		emails:   map[uuid.UUID]string{},
 	}, nil
 }
 
 func (c *Client) Track(userID, organizationID uuid.UUID, event string, props map[string]any) {
-	if userID == uuid.Nil || c.isExcluded(userID) {
+	if userID == uuid.Nil {
+		return
+	}
+
+	email, found := c.email(userID)
+	if _, excluded := c.excluded[strings.ToLower(email)]; found && excluded {
 		return
 	}
 
@@ -69,6 +75,10 @@ func (c *Client) Track(userID, organizationID uuid.UUID, event string, props map
 		properties.Set("organization_id", organizationID.String())
 	}
 
+	if found {
+		properties.Set("$set", map[string]any{"email": email})
+	}
+
 	err := c.client.Enqueue(posthog.Capture{
 		DistinctId: userID.String(),
 		Event:      event,
@@ -79,18 +89,18 @@ func (c *Client) Track(userID, organizationID uuid.UUID, event string, props map
 	}
 }
 
-// isExcluded looks each user up once per process. A failed lookup sends the event: the PostHog
-// test-account filter still hides it.
-func (c *Client) isExcluded(userID uuid.UUID) bool {
-	if len(c.excluded) == 0 || c.lookup == nil {
-		return false
+// email looks each user up once per process. A failed lookup sends the event without an email and
+// tries again on the next one: the PostHog test-account filter still hides an excluded account.
+func (c *Client) email(userID uuid.UUID) (string, bool) {
+	if c.lookup == nil {
+		return "", false
 	}
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	if skip, ok := c.skipped[userID]; ok {
-		return skip
+	if email, ok := c.emails[userID]; ok {
+		return email, true
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -98,13 +108,12 @@ func (c *Client) isExcluded(userID uuid.UUID) bool {
 
 	email, err := c.lookup(ctx, userID)
 	if err != nil {
-		return false
+		return "", false
 	}
 
-	_, skip := c.excluded[strings.ToLower(email)]
-	c.skipped[userID] = skip
+	c.emails[userID] = email
 
-	return skip
+	return email, true
 }
 
 // Close sends what is still queued.

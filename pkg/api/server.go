@@ -258,7 +258,11 @@ func NewServer(store domain.Store, sess *scs.SessionManager, options ServerOptio
 		})
 	})
 	if options.Browser != nil {
-		r.Handle("/ingest/*", newIngestProxy(options.Browser.IngestHost, options.Browser.AssetsHost))
+		r.Handle("/ingest/*", newIngestProxy(
+			options.Browser.IngestHost,
+			options.Browser.AssetsHost,
+			options.ClientIPHeader,
+		))
 	}
 	r.With(middlewares.ContentSecurityPolicy).Handle("/*", spaHandler(web.FileSystem()))
 

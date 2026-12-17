@@ -41,7 +41,7 @@ const processors = [
   {
     label: "PostHog",
     value:
-      "Product analytics, session recordings of setup when you allow them, and support chat. Receives your user ID, email address, usage events and IP address, used to estimate your country. EU (Germany).",
+      "Product analytics, session recordings when you allow them, and support chat. Receives your user ID, email address, usage events and IP address, used to estimate your country. EU (Germany).",
     href: "https://posthog.com/privacy",
   },
   {
@@ -117,7 +117,7 @@ export function Privacy() {
             {
               label: "Usage",
               value:
-                "Events about how the product is used, such as signing up, finishing a setup step, starting a trial, changing plan and agent tool calls. With your consent, also page views and recordings of the setup screens.",
+                "Events about how the product is used, such as signing up, finishing a setup step, starting a trial, changing plan and agent tool calls. With your consent, also page views and recordings of the pages you visit, with form fields hidden.",
             },
             {
               label: "Security",
@@ -153,7 +153,7 @@ export function Privacy() {
             {
               label: "Analytics in your browser",
               value:
-                "The analytics cookie and setup recordings. Legal basis: your consent (Art. 6(1)(a)), which you can withdraw at any time.",
+                "The analytics cookie and session recordings. Legal basis: your consent (Art. 6(1)(a)), which you can withdraw at any time.",
             },
             {
               label: "Legal obligations",

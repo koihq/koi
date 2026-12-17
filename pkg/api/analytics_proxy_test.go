@@ -19,35 +19,71 @@ import (
 )
 
 func TestIngestProxyKeepsCredentialsBehind(t *testing.T) {
-	var forwarded *http.Request
-	var body string
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		forwarded = r
-		raw, _ := io.ReadAll(r.Body)
-		body = string(raw)
+	for _, tc := range []struct {
+		name           string
+		clientIPHeader string
+		clientIP       string
+		wantForwarded  string
+		exact          bool
+	}{
+		{
+			name:          "chain from the proxies in front",
+			wantForwarded: "203.0.113.7",
+		},
+		{
+			name:           "client header names the visitor",
+			clientIPHeader: "CF-Connecting-IP",
+			clientIP:       " 198.51.100.9 ",
+			wantForwarded:  "198.51.100.9",
+			exact:          true,
+		},
+		{
+			name:           "invalid client header keeps the chain",
+			clientIPHeader: "CF-Connecting-IP",
+			clientIP:       "not an address",
+			wantForwarded:  "203.0.113.7",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var forwarded *http.Request
+			var body string
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				forwarded = r
+				raw, _ := io.ReadAll(r.Body)
+				body = string(raw)
 
-		http.SetCookie(w, &http.Cookie{Name: "upstream", Value: "1"})
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer upstream.Close()
+				http.SetCookie(w, &http.Cookie{Name: "upstream", Value: "1"})
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer upstream.Close()
 
-	proxy := newIngestProxy(upstream.URL, upstream.URL)
-	req := httptest.NewRequest(http.MethodPost, "/ingest/e/?compression=gzip-js", strings.NewReader("events"))
-	req.Header.Set("Cookie", "koi_session=secret")
-	req.Header.Set("Authorization", "Bearer secret")
-	req.Header.Set("X-Forwarded-For", "203.0.113.7")
+			proxy := newIngestProxy(upstream.URL, upstream.URL, tc.clientIPHeader)
+			req := httptest.NewRequest(http.MethodPost, "/ingest/e/?compression=gzip-js", strings.NewReader("events"))
+			req.Header.Set("Cookie", "koi_session=secret")
+			req.Header.Set("Authorization", "Bearer secret")
+			req.Header.Set("X-Forwarded-For", "203.0.113.7")
+			if tc.clientIP != "" {
+				req.Header.Set("CF-Connecting-IP", tc.clientIP)
+			}
 
-	res := httptest.NewRecorder()
-	proxy.ServeHTTP(res, req)
+			res := httptest.NewRecorder()
+			proxy.ServeHTTP(res, req)
 
-	require.Equal(t, http.StatusOK, res.Code)
-	require.Equal(t, "/e/", forwarded.URL.Path)
-	require.Equal(t, "compression=gzip-js", forwarded.URL.RawQuery)
-	require.Equal(t, "events", body)
-	require.Empty(t, forwarded.Header.Get("Cookie"))
-	require.Empty(t, forwarded.Header.Get("Authorization"))
-	require.True(t, strings.HasPrefix(forwarded.Header.Get("X-Forwarded-For"), "203.0.113.7"))
-	require.Empty(t, res.Header().Values("Set-Cookie"))
+			require.Equal(t, http.StatusOK, res.Code)
+			require.Equal(t, "/e/", forwarded.URL.Path)
+			require.Equal(t, "compression=gzip-js", forwarded.URL.RawQuery)
+			require.Equal(t, "events", body)
+			require.Empty(t, forwarded.Header.Get("Cookie"))
+			require.Empty(t, forwarded.Header.Get("Authorization"))
+			require.Empty(t, res.Header().Values("Set-Cookie"))
+
+			if tc.exact {
+				require.Equal(t, tc.wantForwarded, forwarded.Header.Get("X-Forwarded-For"))
+			} else {
+				require.True(t, strings.HasPrefix(forwarded.Header.Get("X-Forwarded-For"), tc.wantForwarded))
+			}
+		})
+	}
 }
 
 func TestIngestProxySendsScriptsToTheAssetHost(t *testing.T) {
@@ -61,7 +97,7 @@ func TestIngestProxySendsScriptsToTheAssetHost(t *testing.T) {
 	}))
 	defer assets.Close()
 
-	proxy := newIngestProxy(ingest.URL, assets.URL)
+	proxy := newIngestProxy(ingest.URL, assets.URL, "")
 	for _, path := range []string{"/static/recorder.js", "/array/phc_key/config.js"} {
 		res := httptest.NewRecorder()
 		proxy.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/ingest"+path, nil))

@@ -1,7 +1,7 @@
 import type { PostHog } from "posthog-js";
 
 import type { Analytics, AnalyticsConfig } from "@/analytics/analytics";
-import { readConsent, writeConsent } from "@/analytics/consent";
+import { isInternal, markInternal, readConsent, writeConsent } from "@/analytics/consent";
 
 /**
  * The only module that knows PostHog. The SDK loads on first use, so an instance without analytics
@@ -23,9 +23,11 @@ export function createPostHogAnalytics(config: AnalyticsConfig): Analytics {
           cookieless_mode: "on_reject",
           opt_out_capturing_by_default: readConsent() !== "granted",
           capture_pageview: "history_change",
-          disable_session_recording: true,
           disable_surveys: true,
+          // Every page is recorded once the visitor accepts: opting in starts the recorder, and
+          // cookieless visits are never recorded. The team's recordings stop at before_send too.
           session_recording: { maskAllInputs: true, maskTextSelector: "[data-ph-mask]" },
+          before_send: (event) => (isInternal() ? null : event),
         });
       }
 
@@ -45,16 +47,16 @@ export function createPostHogAnalytics(config: AnalyticsConfig): Analytics {
     enabled: true,
     start: () => run(() => undefined),
     identify: (user) => {
-      run((posthog) => {
-        // The team's own accounts send nothing, here and on the landing that shares the cookie.
-        if (excluded.has(user.email.toLowerCase())) {
-          posthog.opt_out_capturing();
+      // The team's own accounts send nothing, here and on the landing that shares the cookie. An
+      // opt-out would not do: with cookieless_mode "on_reject" it still counts the visit. The mark
+      // is set before the SDK loads, so it drops the first page view too.
+      if (excluded.has(user.email.toLowerCase())) {
+        markInternal();
 
-          return;
-        }
+        return;
+      }
 
-        posthog.identify(user.id, { email: user.email });
-      });
+      run((posthog) => posthog.identify(user.id, { email: user.email }));
     },
     reset: () => run((posthog) => posthog.reset()),
     setConsent: (choice) => {
@@ -63,12 +65,6 @@ export function createPostHogAnalytics(config: AnalyticsConfig): Analytics {
         choice === "granted" ? posthog.opt_in_capturing() : posthog.opt_out_capturing(),
       );
     },
-    startReplay: () => {
-      if (readConsent() !== "granted") return;
-
-      run((posthog) => posthog.startSessionRecording());
-    },
-    stopReplay: () => run((posthog) => posthog.stopSessionRecording()),
     openSupport: () => run((posthog) => posthog.conversations?.open()),
   };
 }

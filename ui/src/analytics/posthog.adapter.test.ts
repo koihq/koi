@@ -6,7 +6,6 @@ const posthog = vi.hoisted(() => ({
   identify: vi.fn(),
   opt_out_capturing: vi.fn(),
   opt_in_capturing: vi.fn(),
-  startSessionRecording: vi.fn(),
   reset: vi.fn(),
 }));
 
@@ -39,7 +38,7 @@ describe("createAnalytics", () => {
     expect(createAnalytics(null)).toBe(noopAnalytics);
   });
 
-  it("waits for consent before capturing", async () => {
+  it("waits for consent before capturing and recording", async () => {
     createAnalytics(config).start();
     await settle();
 
@@ -49,38 +48,42 @@ describe("createAnalytics", () => {
         api_host: "/ingest",
         opt_out_capturing_by_default: true,
         cookieless_mode: "on_reject",
-        disable_session_recording: true,
+        session_recording: { maskAllInputs: true, maskTextSelector: "[data-ph-mask]" },
       }),
     );
+
+    // Recording is on for every page; the opt-out above holds it until the visitor accepts.
+    const { before_send, disable_session_recording } = posthog.init.mock.calls[0][1];
+    expect(disable_session_recording).toBeUndefined();
+    expect(before_send({ event: "$pageview" })).toEqual({ event: "$pageview" });
   });
 
-  it("opts the team's own accounts out instead of identifying them", async () => {
+  it("drops every event from the team's own browsers instead of identifying them", async () => {
     const analytics = createAnalytics(config);
 
     analytics.identify({ id: "team", email: "team@example.com" });
     analytics.identify({ id: "customer", email: "customer@example.com" });
     await settle();
 
-    expect(posthog.opt_out_capturing).toHaveBeenCalledOnce();
+    // An opt-out would still send cookieless events.
+    expect(posthog.opt_out_capturing).not.toHaveBeenCalled();
+    expect(document.cookie).toContain("koi_internal=1");
+    expect(document.cookie).toContain("Domain=.getkoi.co");
     expect(posthog.identify).toHaveBeenCalledExactlyOnceWith("customer", {
       email: "customer@example.com",
     });
+
+    const { before_send } = posthog.init.mock.calls[0][1];
+    expect(before_send({ event: "$pageview" })).toBeNull();
+    expect(before_send({ event: "$snapshot" })).toBeNull();
   });
 
-  it("records a session only after consent", async () => {
-    const analytics = createAnalytics(config);
-
-    analytics.startReplay();
-    await settle();
-    expect(posthog.startSessionRecording).not.toHaveBeenCalled();
-
-    analytics.setConsent("granted");
-    analytics.startReplay();
+  it("shares the visitor's choice with the landing and opts in", async () => {
+    createAnalytics(config).setConsent("granted");
     await settle();
 
     expect(document.cookie).toContain("koi_consent=granted");
     expect(document.cookie).toContain("Domain=.getkoi.co");
     expect(posthog.opt_in_capturing).toHaveBeenCalledOnce();
-    expect(posthog.startSessionRecording).toHaveBeenCalledOnce();
   });
 });

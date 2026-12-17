@@ -7,7 +7,5 @@ export const noopAnalytics: Analytics = {
   identify: () => undefined,
   reset: () => undefined,
   setConsent: () => undefined,
-  startReplay: () => undefined,
-  stopReplay: () => undefined,
   openSupport: () => undefined,
 };
