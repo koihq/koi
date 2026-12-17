@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.7](https://github.com/koihq/koi/compare/v0.3.6...v0.3.7) (2026-12-17)
+
+
+### Bug Fixes
+
+* posthog proxy issues and session replay not working ([#101](https://github.com/koihq/koi/issues/101)) ([093225a](https://github.com/koihq/koi/commit/093225a152c8555a08209b1f215052febab72528))
+
 ## [0.3.6](https://github.com/koihq/koi/compare/v0.3.5...v0.3.6) (2026-12-15)
 
 
