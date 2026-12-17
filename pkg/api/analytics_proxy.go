@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"net/http/httputil"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -37,8 +38,8 @@ func browserAnalyticsRes(browser *BrowserAnalytics) *BrowserAnalyticsRes {
 
 // newIngestProxy forwards the app's analytics to PostHog from Koi's own origin, so the content
 // security policy stays 'self' and blockers of third-party hosts do not drop the events. The
-// session cookie and any credentials stay behind.
-func newIngestProxy(ingestHost, assetsHost string) http.Handler {
+// session cookie and any credentials stay behind. clientIPHeader is KOI_CLIENT_IP_HEADER.
+func newIngestProxy(ingestHost, assetsHost, clientIPHeader string) http.Handler {
 	ingest, ingestErr := url.Parse(ingestHost)
 	assets, assetsErr := url.Parse(assetsHost)
 	if ingestErr != nil || assetsErr != nil {
@@ -66,6 +67,13 @@ func newIngestProxy(ingestHost, assetsHost string) http.Handler {
 				r.Out.Header["X-Forwarded-For"] = forwarded
 			}
 			r.SetXForwarded()
+
+			// A proxy that overwrites clientIPHeader, such as Cloudflare with CF-Connecting-IP, may
+			// also replace the chain above with its own private addresses. Its header alone then
+			// names the visitor.
+			if ip := forwardedClientIP(r.In, clientIPHeader); ip != "" {
+				r.Out.Header.Set("X-Forwarded-For", ip)
+			}
 		},
 		ModifyResponse: func(res *http.Response) error {
 			res.Header.Del("Set-Cookie")
@@ -81,4 +89,17 @@ func newIngestProxy(ingestHost, assetsHost string) http.Handler {
 	}
 
 	return proxy
+}
+
+func forwardedClientIP(r *http.Request, clientIPHeader string) string {
+	if clientIPHeader == "" {
+		return ""
+	}
+
+	ip, err := netip.ParseAddr(strings.TrimSpace(r.Header.Get(clientIPHeader)))
+	if err != nil {
+		return ""
+	}
+
+	return ip.String()
 }

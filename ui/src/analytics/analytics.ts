@@ -16,9 +16,7 @@ export interface Analytics {
   start(): void;
   identify(user: { id: string; email: string }): void;
   reset(): void;
+  /** Granting also starts the session recording, on every page, with inputs masked. */
   setConsent(choice: ConsentChoice): void;
-  /** Records the session from here on. Only with consent, and only where setup is studied. */
-  startReplay(): void;
-  stopReplay(): void;
   openSupport(): void;
 }
