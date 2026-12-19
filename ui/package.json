@@ -40,7 +40,7 @@
     "posthog-js": "1.447.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-i18next": "17.0.12",
+    "react-i18next": "17.1.13",
     "react-is": "19.3.0",
     "recharts": "3.10.1",
     "tailwindcss": "4.3.5",
